@@ -1,0 +1,18 @@
+#rubber,#groupFrame{position:absolute;pointer-events:none;z-index:2;border:1.5px solid #319aff;box-sizing:border-box}
+#rubber{background:#3796ff23;border-radius:2px}
+#rubber:after{content:attr(data-total);position:absolute;top:-29px;right:-1px;background:#1568c9;color:#fff;border-radius:6px;padding:3px 9px;font:600 13px 'Segoe UI'}
+#groupFrame{box-shadow:0 0 0 1px #0f74dd21;background:#3796ff04}
+#groupFrame i{position:absolute;width:9px;height:9px;background:var(--panel);border:1.5px solid #319aff;border-radius:2px}
+#groupFrame i:nth-child(odd){left:-5px}#groupFrame i:nth-child(even){right:-5px}
+#groupFrame i:nth-child(-n+2){top:-5px}#groupFrame i:nth-child(n+3){bottom:-5px}
+#board.hasRegion .node.chosen,#board.brushing .node.chosen{outline:1.6px solid #379bff;cursor:move}
+#board.hasRegion .node.chosen .grip,#board.hasRegion .node.chosen .handle,#board.brushing .node .handle,#board.brushing .node .grip{display:none}
+#board.brushing,#board.brushing *{cursor:crosshair!important}
+#board.movingGroup,#board.movingGroup *{cursor:grabbing!important}
+#bar.groupBar{padding:5px 7px;gap:3px;box-shadow:0 4px 16px #0e203326;border:1px solid var(--line);z-index:6}
+.groupBar .total{display:inline-flex;gap:7px;align-items:center;padding:0 6px;font-weight:600}
+.groupBar .total svg{width:18px;height:18px;color:var(--accent)}
+.groupBar .danger{color:#ff949e}body.light .groupBar .danger{color:#c32c4c}
+.groupBar .danger:hover{background:#da34541b}
+#board{overscroll-behavior:none}#board.insideGroup{cursor:move}
+#board.reading #groupFrame,#board.reading #rubber{display:none}

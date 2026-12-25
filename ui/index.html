@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; media-src https://xbmedia.local; object-src 'none'; base-uri 'none'">
+<title>XB Mindmap</title><link rel="stylesheet" href="style.css">
+<script defer src="d3-hierarchy.min.js"></script><script defer src="lucide.min.js"></script><script defer src="objects.js"></script><link rel="stylesheet" href="comments.css"><script defer src="comments.js"></script><script defer src="board.js"></script><script defer src="design.js"></script><script defer src="atlas.js"></script><script defer src="selection.js"></script><script defer src="pick-actions.js"></script><link rel="stylesheet" href="connectors.css"><script defer src="connectors.js"></script><script defer src="connector-tests.js"></script><link rel="stylesheet" href="objects.css"><link rel="stylesheet" href="board.css"><script defer src="pen.js"></script><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="selection.css"><script defer src="phrases.js"></script><link rel="stylesheet" href="phrases.css"><script defer src="app.js"></script></head>
+<body><aside id="side"></aside><main><header id="top"></header>
+<div id="home" hidden></div>
+<section id="board"><div id="space"><svg id="edges" width="1" height="1"></svg><div id="nodes"></div><svg id="sketch" width="1" height="1"></svg></div>
+<div id="wireHandles" hidden><i data-port="start" title="Kéo để đổi điểm đầu hoặc nối sang ô khác"></i><i data-port="end" title="Kéo để đổi điểm cuối hoặc nối sang ô khác"></i><i data-port="mid" title="Kéo để chỉnh đường đi"></i></div><div hidden id="rubber"></div><div hidden id="groupFrame"><i></i><i></i><i></i><i></i></div><button class="panel" id="clockFace" data-do="countdown" hidden></button><div id="tools" class="panel"></div><div id="bar" class="panel" hidden></div>
+<div id="bottom"></div><canvas id="mini" width="440" height="260" hidden></canvas>
+<div id="find" class="panel" hidden></div>
+<div id="atlas" hidden></div></section></main><div id="menu" class="panel" hidden></div><dialog id="dialog"></dialog>
+<div id="toast" hidden></div><input type="file" id="file" accept=".json,.md,.txt" hidden><div id="paper"></div>
+<input type="file" accept="image/png,image/jpeg,image/webp" id="insertImage" hidden></body></html>
+

@@ -1,0 +1,17 @@
+/Data/
+/TestData/
+/dist/
+/bin/
+/obj/
+*.exe
+*.pdb
+*.zip
+*.bak
+*.tmp
+*.xbrequest
+*.json
+*.env
+.env.*
+.vs/
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,16 @@
+#edges .wireHit{pointer-events:stroke;cursor:grab}
+#edges .wireLabel{pointer-events:all;cursor:grab}
+#edges [data-wire]:hover>.wireHit{stroke:#499aff22}
+#edges [data-wire].lit>.wireHit{stroke:#3998ff47;stroke-width:12}
+#wireHandles{position:absolute;inset:0;pointer-events:none;z-index:5}
+#wireHandles i{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border:2px solid #2185ef;background:#fff;border-radius:50%;box-shadow:0 1px 4px #10152655;pointer-events:auto;cursor:crosshair}
+#wireHandles i[data-port=mid]{background:#238afa;border-color:white;cursor:grab;border-radius:4px;width:12px;height:12px}
+#wireHandles i:hover{box-shadow:0 0 0 5px #319aff40}
+#board.reading #wireHandles,#board.brushing #wireHandles,#board.movingGroup #wireHandles{display:none}
+#nodes .node.wireTarget{outline:3px solid #299aff;outline-offset:3px}
+#menu .wireSample{width:46px;display:block}
+#menu .wireCustom{display:flex;justify-content:space-between;align-items:center;padding:4px 10px}
+#wireCustom{width:39px;border:none;background:none;cursor:pointer}
+#bar.groupBar .on{background:#216ac4;color:white}
+#bar.groupBar .sq{flex-shrink:0}
+#bar.groupBar{max-width:calc(100% - 16px);overflow:auto}

@@ -1,0 +1,120 @@
+﻿XB MINDMAP  |  Bản 1.8 cho Windows x64
+
+GHI CHÚ THEO CỤM CHỮ
+
+• Chọn ô, kéo bôi chữ rồi bấm Ghi chú. Cũng có thể bôi chữ khi sửa ô bằng F2 hoặc trong Đọc nhánh. Mỗi lần chọn một cụm trong cùng một ô.
+• Nhập nội dung rồi bấm Lưu hoặc Ctrl + Enter. Rê chuột lên chữ tô tím để xem. Bấm vào cụm đó để sửa hoặc xóa. Các cụm không chồng lấn nhau.
+• Kéo mép ô để di chuyển khi ô đang được chọn. Khi xóa hẳn cụm chữ, ghi chú của cụm đó cũng bị xóa. Dùng Ctrl + Z trên sơ đồ để hoàn tác. Tệp XB JSON giữ các ghi chú theo chữ.
+
+1.8 · XEM VÀ SỬA BÌNH LUẬN
+
+• Rê chuột lên ô hoặc huy hiệu số để xem toàn bộ bình luận. Khi danh sách dài hơn màn hình, đưa con trỏ vào khung và cuộn để xem tiếp.
+• Bấm Sửa cạnh bình luận cần đổi. Chọn Lưu thay đổi hoặc nhấn Ctrl + Enter. Hủy hoặc Esc giữ nguyên nội dung cũ. Có thể sửa từ cửa sổ bình luận và từ phần bình luận trong Đọc nhánh.
+• Khi đang viết một bình luận mới, anh có thể mở Sửa trong danh sách rồi quay lại mà vẫn giữ bản nháp. Dùng Ctrl + Z trên sơ đồ để hoàn tác thay đổi đã lưu.
+
+1.7 · CHỈNH TỪNG ĐƯỜNG NỐI
+
+• Trong Sơ đồ, nhấp vào đường để mở thanh công cụ. Chọn thẳng, cong, gấp khúc hoặc gấp khúc bo góc. Có thể đổi màu, độ dày, nét liền, nét đứt, nét chấm và mũi tên. Dùng Shift + nhấp để chỉnh nhiều đường cùng lúc.
+• Nhấn L và kéo để vẽ một đường tự do. Kéo thân đường để dời cả đường. Kéo ô vuông giữa đường để chỉnh đường đi. Kéo một đầu tròn lên ô để gắn vào đó, hoặc thả ra nền để tháo đầu của đường tự do.
+• Nhấn C để nối hai ô. Kéo thân đường đã gắn hai đầu để uốn đường. Kéo đầu tròn vào mép khác của ô hoặc sang ô khác để đổi kết nối. Đường sẽ đi theo khi di chuyển ô.
+• Khi nối sang ô khác trên đường phân cấp, ứng dụng ẩn nét phân cấp cũ, tạo liên kết mới và giữ nguyên cây nội dung. Dùng Alt + kéo chính ô nếu cần đổi cấp. Dùng Ctrl + Z để hoàn tác.
+• Chọn đường rồi nhấn F2 hoặc Enter để sửa nhãn. Để trống để xóa nhãn. Nhấp phải để đặt lại đường đi hoặc khôi phục kiểu gốc. Ctrl + D nhân đôi đường thành đường tự do. Sao chép cả nhóm để giữ liên kết giữa các ô được sao chép.
+• Nhấn Delete để xóa đường. Với nét phân cấp, nhấp phải vào ô con và chọn Hiện lại đường nối để khôi phục.
+
+1.6 · QUÉT CHỌN VÀ DI CHUYỂN
+
+• Mở Sơ đồ, dùng công cụ Chọn (mũi tên). Nhấn giữ chuột trái trên nền trống và kéo theo hướng bất kỳ. Quét trọn các đối tượng cần chọn. Đường nối giữa hai ô được chọn cũng đi theo. Một đường chỉ cắt ngang vùng quét vẫn nằm ngoài lựa chọn. Con số trên khung tính cả đường nối.
+• Kéo một ô được chọn hoặc khoảng trống trong khung xanh để dời nhóm. Dùng phím mũi tên để dịch từng đơn vị, giữ Shift để dịch 10 đơn vị. Shift + kéo để thêm vùng, Shift + nhấp để thêm hoặc bớt từng ô. Nhấp ngoài khung hoặc nhấn Esc để bỏ chọn. Esc trong khi kéo sẽ hủy thao tác đang làm.
+• Delete hoặc Backspace xóa vùng chọn. Các ô con chưa chọn được giữ lại và nối với cấp còn lại gần nhất. Chủ đề trung tâm được giữ lại khi xóa. Đối tượng khóa đứng yên và được giữ lại. Ctrl + Z hoàn tác, Ctrl + Y làm lại.
+• Ctrl + C, Ctrl + X, Ctrl + V và Ctrl + D lần lượt sao chép, cắt, dán và nhân đôi các đối tượng trong vùng. Bản sao của nhóm được đặt tự do trên bảng. Thanh nổi có các lệnh căn chỉnh, đổi màu, khóa và sắp lớp.
+• Có thể chọn riêng một đường nối bằng cách kéo khung bao trọn đường đó, để hai ô ở ngoài. Kéo để uốn đường, hai đầu vẫn bám vào ô. Delete xóa liên kết tự vẽ hoặc ẩn nét nối phân cấp mà vẫn giữ quan hệ cha con. Nhấp phải vào ô con và chọn Hiện lại đường nối để khôi phục nét phân cấp.
+• Vuốt hai ngón trên touchpad để di chuyển sơ đồ ngang, dọc hoặc chéo. Cuộn chuột cũng di chuyển sơ đồ. Shift + cuộn để đi ngang. Ctrl + cuộn để thu phóng tại con trỏ. Ctrl + 0 vừa màn hình. Có thể giữ Space và kéo, dùng nút chuột giữa hoặc chọn công cụ bàn tay.
+• Kéo trực tiếp một ô chưa chọn vẫn di chuyển ô đó. Alt + kéo một ô riêng để đổi cấp hoặc đổi thứ tự. Khi dùng công cụ vẽ hoặc tạo khung vùng, nhấn Esc để trở về công cụ Chọn.
+
+
+1.5 · TRÌNH BÀY THEO NỘI DUNG
+
+• Sơ đồ mới từ skill XB-Mindmap có thể phối nhiều kiểu trong cùng một bài. Các nhánh chính hiện loại nội dung ngay dưới tiêu đề ở màn Tổng quan.
+• Trong Sơ đồ, các bước ngắn được nối tiếp bằng mũi tên. Công thức có nền vàng, ví dụ có nền xanh. Tùy chỉnh từng nhánh bằng nút bảng màu hoặc menu chuột phải. Khi một bước có thêm nhánh con, sơ đồ chuyển sang phân nhánh để thể hiện đầy đủ nội dung.
+• Trong Đọc nhánh, các mục so sánh được đặt cạnh nhau khi cửa sổ đủ rộng. Nhấp vào đồ thị để xem lớn. Các quy trình có đánh số bước. Nhánh kiểm tra tập hợp các câu hỏi cần rà soát.
+• Đã sửa lỗi pha màu khiến nền một số ô chuyển đen trên giao diện sáng. Sơ đồ cũ dùng màu tự động nhận bản sửa khi mở lại ứng dụng.
+
+1.4 · BỐ CỤC VÀ CHẾ ĐỘ ĐỌC
+
+• Chọn Tổng quan để thấy các nhánh chính. Các sơ đồ học tập có từ 24 ô và hai nhánh chính trở lên mặc định mở ở đây. Chọn Sơ đồ nếu muốn lần sau mở ngay bảng chỉnh sửa. Nhấp vào chủ đề ở giữa để đi tới ô chính.
+• Nhấp một nhánh để đọc. Dùng ← và → chuyển nhánh. Bấm vào hình để phóng lớn, bấm biểu tượng định vị bên cạnh từng ý để sửa đúng ô đó. Esc quay lại tổng quan. Trên bảng chỉnh sửa, chọn một ô rồi bấm Đọc nhánh để xem phần tương ứng.
+• Chọn Bố cục để sắp xếp. Theo nhánh giữ phía trái hoặc phải đã đặt. Hai phía cân đối lượng nội dung. Sang phải dùng một hướng. Từ trên xuống xếp theo cấp. Theo cụm tạo khung riêng cho từng nhánh chính. Dùng kiểu Theo nhánh khi muốn tự kéo đổi bên.
+• Phân cấp dùng màu nhánh, ô tiêu đề nổi bật, công thức và ô chi tiết. Thẻ màu tô nền theo nhánh. Tối giản giảm viền. Nguyên bản dùng lại màu và kiểu ô cũ. Các ô đã tùy chỉnh kiểu riêng vẫn được ưu tiên.
+• Để phối nhiều kiểu, nhấp phải lên ô con → Kiểu riêng cho nhánh. Chọn kiểu ô hoặc đường nối. Tất cả ý con kế thừa kiểu đó trừ phần đã định dạng riêng. Chọn Theo kiểu của nhánh cha để gỡ tùy chỉnh. Ctrl + Z hoàn tác.
+• Nhấp một ô ở mức thu nhỏ dưới 62% để đưa ô đó vào giữa màn hình. Ctrl + 0 xem vừa sơ đồ. Ctrl + F tìm ý và chuyển đến bảng chỉnh sửa.
+• Màn tổng quan và chế độ đọc chỉ hiển thị các nhánh của chủ đề chính. Vật thể tự do vẫn nằm trên bảng. Các vị trí kéo thủ công và vật thể tự do giữ độ lệch đã đặt, nên có thể cần chỉnh lại sau khi đổi bố cục. Khi xuất tệp, ứng dụng dùng sơ đồ hiện tại với các nhánh đang mở.
+
+
+
+MỞ ỨNG DỤNG
+Nhấp đúp XB Mindmap ngoài Desktop. Nếu dùng bản ZIP, giải nén toàn bộ vào thư mục có quyền ghi, sau đó chạy XB Mindmap.exe. Giữ tệp exe cùng thư mục ui và các thư viện đi kèm. Cần Microsoft Edge WebView2 Runtime và .NET Framework 4.8.
+
+TẠO VÀ SỬA
+• Ctrl + N tạo sơ đồ. Gõ chủ đề chính, nhấn Tab để thêm ý đầu tiên. Tên sơ đồ tự lấy theo chủ đề chính cho đến khi bạn đổi tên ở thanh trên.
+• Tab thêm nhánh con. Enter thêm nhánh ngang cấp. Shift + Enter xuống dòng. Esc kết thúc nhập và giữ nội dung.
+• Nhấp đúp hoặc nhấn F2 để sửa. Chọn nhánh để mở thanh định dạng, đổi màu, kiểu nét, cỡ chữ hoặc tô nền.
+• Nhấp dấu cộng bên trái chủ đề chính để rẽ nhánh sang trái. Dùng dấu trừ để thu gọn và nhấp con số hiện ra để mở lại.
+• Giữ Alt khi kéo để đổi cấp, thứ tự hoặc bên của nhánh. Kéo một nhánh lên chủ đề khác, chờ khung sáng rồi thả để đổi cấp. Kéo lên hoặc xuống vùng trống để đổi thứ tự. Nhánh chính có thể kéo qua trái hoặc phải nút gốc.
+• C rồi chọn một chủ đề khác để nối bằng đường đứt. Lặp lại để gỡ liên kết.
+• Bôi đen chữ rồi nhấn Ctrl + C để sao chép đúng phần đã chọn. Trong sơ đồ, chọn ô trước rồi kéo trên chữ. Có thể bấm chuột phải và chọn Sao chép chữ đã chọn. Trong chế độ Đọc nhánh cũng dùng được Ctrl + C.
+• Khi chọn cả ô, Ctrl + C sao chép nội dung ô vào clipboard Windows. Dán sang ứng dụng khác bằng Ctrl + V. Nếu chọn nhiều ô, mỗi ô nằm trên một dòng. Dán trong XB bằng Ctrl + V để giữ cấu trúc nhánh. Dùng F2 rồi Ctrl + V để chèn văn bản vào ô đang sửa. Ctrl + D nhân đôi. Ctrl + Delete xóa một nút và giữ các nút con.
+• Ctrl + Z hoàn tác, Ctrl + Y làm lại trong lần mở sơ đồ hiện tại. Ctrl + F tìm chữ cả trong các nhánh đang thu gọn.
+• Ctrl + cuộn để thu phóng. Vuốt hai ngón hoặc giữ Space và kéo để di chuyển. Ctrl + 0 vừa màn hình. F8 ẩn thanh công cụ, Esc để hiện lại.
+
+THƯ VIỆN VÀ TRAO ĐỔI TỆP
+• Chọn Thư viện hoặc Ctrl + K. Nhấp dấu ba chấm để đổi tên, nhân bản, chuyển thư mục hoặc đưa vào thùng rác. Mở Thùng rác và chọn sơ đồ để khôi phục.
+• Dán dàn ý tạo một sơ đồ mới. Dòng đầu là chủ đề chính, thụt mỗi cấp thêm hai khoảng trắng. Có thể nhờ Codex soạn dàn ý theo định dạng này. Ví dụ
+
+Quản trị học
+  Lập kế hoạch
+    Đặt mục tiêu
+    Phân bổ nguồn lực
+  Kiểm soát
+    Đo lường kết quả
+
+• Xuất → Tệp XB (.json) giữ cấu trúc, định dạng và ghi chú để nhập lại. Markdown chỉ giữ dàn ý. SVG, PNG và bản in chỉ hiển thị các nhánh đang mở. Chọn biểu tượng tia sét → Mở toàn bộ nhánh trước khi xuất nếu cần. Để tạo PDF chọn In / Lưu PDF và chọn máy in PDF.
+• Nhập tệp nhận JSON từng sơ đồ của XB, TXT hoặc Markdown dạng danh sách thụt dòng. Giới hạn mỗi lần nhập là 5.000 chủ đề và 80 cấp.
+
+DỮ LIỆU
+Ứng dụng tự lưu vào Data\library.json cạnh tệp exe. Nút Dữ liệu trên máy mở thư mục này. Sau khi đóng ứng dụng, sao chép library.json và thư mục Attachments đến nơi an toàn để sao lưu toàn bộ thư viện. Không dùng Nhập tệp cho tệp thư viện.
+Data\library.json.bak giữ lần ghi trước. Tối đa 14 bản sao theo ngày lưu dưới dạng backup-YYYY-MM-DD.json. Để phục hồi, đóng ứng dụng, sao lưu tệp hiện tại riêng rồi sao chép bản dự phòng thành library.json trong Data.
+Không có đồng bộ đám mây hay cộng tác trực tuyến. Mỗi thư mục cài đặt có thư viện riêng. Để gỡ, đóng ứng dụng, giữ lại Data và xóa shortcut cùng các tệp chương trình nếu không còn cần.
+
+THÀNH PHẦN
+D3 Hierarchy 3.1.3   https://github.com/d3/d3-hierarchy
+Lucide 1.95.0   https://github.com/lucide-icons/lucide
+Microsoft.Web.WebView2 1.0.4402.50   https://www.nuget.org/packages/Microsoft.Web.WebView2/
+Giấy phép và thông báo đi kèm ứng dụng.
+
+TẠO TỪ CODEX · XB-MINDMAP
+Gửi file cho Codex, gọi $xb-mindmap và nêu chương cần làm. Ứng dụng sẽ nhận sơ đồ mới trong thư mục môn học. Nếu đang gõ, app giữ màn hình hiện tại và thêm sơ đồ vào thư viện. Khi có hộp thoại đang mở, hãy hoàn tất hoặc đóng hộp thoại để ứng dụng nhận sơ đồ. Sơ đồ từ skill dùng ô màu theo cấp, đường nối gấp khúc, hỗ trợ hình PNG và ghi chú nguồn. Chọn nút có chấm vàng rồi chọn Ghi chú để đọc. Bản Windows này cần thư mục Data/Inbox có quyền ghi.
+
+PHIÊN BẢN 1.2 · THAO TÁC TRÊN Ô
+Chọn ô rồi nhấp biểu tượng hình học cạnh chữ T để đổi giữa 13 hình. Chọn màu, kiểu tô hoặc viền, độ mờ, biểu tượng, góc xoay. Kéo chốt ở góc phải dưới để nới khung. Nút T mở cỡ chữ, kiểu chữ, căn chữ và danh sách. Nhấp chuột phải hoặc bấm dấu ba chấm để xem thêm lệnh.
+• Shift + nhấp để chọn thêm ô. Chuột phải → Căn chỉnh. Có thể hoàn tác bằng Ctrl + Z nếu các ô trùng nhau.
+• Kéo ô để di chuyển tự do. Dùng Sắp xếp lớp khi các ô chồng nhau. Về bố cục tự động đặt lại vị trí, kích thước và lớp của ô.
+• Shift + L khóa hoặc mở khóa chỉnh sửa. Nút khóa không phải tính năng bảo mật.
+• Ctrl + Alt + C sao chép kiểu. Ctrl + Alt + V dán kiểu. Ctrl + Shift + D đặt mặc định cho nhánh mới, có thể bỏ qua menu chuột phải.
+• Ctrl + Alt + M thêm bình luận cá nhân. Ctrl + Alt + K lưu mẫu nhánh, chèn bản sao độc lập bằng biểu tượng thành phần ở thanh trái.
+• Sao chép dưới dạng → PNG cho ô, mã SVG, Mermaid cho nhánh, nội dung ô hoặc liên kết nội bộ. Dán liên kết xb:// trong mục Mở liên kết XB ở nút tia sét. Liên kết chỉ áp dụng trong cùng thư viện trên máy.
+• Đặt làm ảnh thu nhỏ sử dụng nhánh được chọn để xem trước trong thư viện. Đóng khung nhánh nhóm phần nội dung bên dưới bằng một khung có tên.
+
+
+1.3 · THANH CÔNG CỤ BÊN TRÁI VÀ BÌNH LUẬN
+
+• Nhấp phải lên ô → Thêm bình luận (Ctrl + Alt + M). Rê chuột lên ô hoặc huy hiệu số để xem đầy đủ. Bấm Sửa bên cạnh bình luận cần chỉnh. Ghi chú của ô là mục riêng.
+• Chuyển chế độ bằng Q (Sơ đồ), W (Khung giao diện), Shift + C (Thẻ). Bấm / hoặc dấu cộng cuối thanh để tìm công cụ. Esc quay về chọn. Giữ Space và kéo để di chuyển bảng.
+• S mở bảng hình, N chọn màu giấy, M thêm nhánh vào ô đang chọn hoặc đặt chủ đề tự do khi bỏ chọn. C nối hai ô. T tạo chữ, X thêm biểu tượng, K đính liên kết, H mở bút và tẩy, dấu chấm tạo khung vùng. Chọn công cụ rồi nhấp vào bảng. Kéo tiêu đề để đổi vị trí khung. Dùng Ctrl + Alt + T để đặt mẫu. Esc để dừng bút.
+• E mở bảng dữ liệu trong chế độ sơ đồ. Nhấp đúp để sửa ô dữ liệu. Nhấn I để chèn ảnh. Nút / còn có đếm ngược và ghi phiếu cá nhân cho ô được chọn.
+• Trong chế độ W, E mở danh sách thành phần tĩnh, F mở 7 khung. Đặt thành phần lên khung để phác thảo giao diện. Các thành phần và khung độc lập. Chế độ Thẻ có A tạo thẻ và S tạo chồng. Bấm + trên chồng để thêm thẻ, kéo thẻ lên tiêu đề chồng để chuyển. Kéo khỏi chồng để tách.
+• Ảnh được nhúng vào sơ đồ. Với tệp và video, chọn tệp rồi nhấp vị trí muốn đặt. Bản sao được lưu ngay khi chọn trong Data\Attachments, kể cả khi hủy đặt. Nút trên ô video mở trình phát, hỗ trợ tùy định dạng trên máy. Nút trên ô tệp cho phép lưu bản sao. Khi chuyển máy hãy sao lưu cả thư mục Attachments bên cạnh library.json. Tệp JSON từng sơ đồ chỉ giữ mã tham chiếu đến tệp và video.
+• Mẫu, biểu tượng, thẻ, bình luận và phiếu đều cục bộ trên máy. Liên kết web chỉ được mở khi bạn chọn mở.
+Bút vẽ dùng perfect-freehand 1.2.3 (MIT) từ https://github.com/steveruizok/perfect-freehand
+
+
+

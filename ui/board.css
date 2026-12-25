@@ -1,0 +1,27 @@
+#tools{gap:2px;max-height:calc(100% - 28px);scrollbar-width:thin}
+#tools .modeOn{background:#100c1d;color:#b08aff}
+#tools button:nth-child(-n+3){height:26px}
+#tools hr{margin:2px 0;flex:none}
+#tools button{height:31px}
+@media(max-height:650px){#tools button{height:26px;width:29px}#tools button svg{width:16px;height:16px}}
+#railResults{max-height:min(480px,64vh);overflow:auto}#railQuery{width:100%;margin-bottom:6px}
+#sketch{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:12}
+.icons13{display:grid;grid-template-columns:repeat(6,34px);gap:3px}.iconHeader{padding:8px;color:var(--mut);font-size:12px}
+#menu .icons13 button{font-size:19px;padding:0;justify-content:center}.iconList{max-height:395px;overflow:auto}
+#menu .swatches button i.memoColor{border-radius:3px;width:23px;height:23px;display:block}
+#clockFace{position:absolute;top:14px;right:14px;padding:10px 15px;height:40px;z-index:5;font-size:15px;font-weight:600}
+#cellGrid{display:grid;max-height:52vh;overflow:auto;margin-top:12px}#cellGrid input{margin:0;border-radius:2px}
+#dialog:has(#cellGrid){width:min(740px,92vw)}#dialog video{max-height:55vh}
+.node[data-kind=memo] .objFace{filter:drop-shadow(0 6px 7px #04060b50)}
+.node[data-kind=area] .objFace,.node[data-kind=frame] .objFace{align-items:flex-start;padding-top:9px}
+.node[data-kind=area] .objFace svg path,.node[data-kind=frame] .objFace svg path{fill-opacity:.07}
+.node[data-kind=area] .objFace svg path{stroke-dasharray:7 5}
+.node[data-kind=area]:not(.chosen),.node[data-kind=frame]:not(.chosen){pointer-events:none}
+.node[data-kind=area] .label,.node[data-kind=frame] .label{pointer-events:auto;cursor:move}
+.node[data-kind=ink] .handle,.node[data-kind=ink] .grip{display:none}
+.node[data-kind=ink] .objFace .inkSvg{overflow:visible}
+.node .votes{position:absolute;bottom:-11px;right:12px;border-radius:10px;background:#aa275e;color:white;padding:1px 8px;font:600 12px Segoe UI}
+.node .accessBadge{position:absolute;top:-12px;right:-9px;height:24px;width:24px;background:var(--panel);color:var(--txt);border:1px solid var(--hover);border-radius:7px}.node .accessBadge svg{width:14px;height:14px}
+.node[data-kind=stack] .objFace{box-shadow:0 4px var(--hover),0 7px var(--line);border-radius:6px}
+.node[data-kind=card] .objFace{filter:drop-shadow(0 4px 7px #02081233)}
+
