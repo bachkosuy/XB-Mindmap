@@ -12,6 +12,24 @@ Nhấn **Tab** để thêm nhánh con, **Enter** để thêm nhánh cùng cấp 
 
 Xem [hướng dẫn sử dụng](Huong-dan.txt) để biết thêm về bình luận, ghi chú, phím tắt và xuất sơ đồ.
 
+## Tạo sơ đồ bằng Codex
+
+Skill [xb-mindmap](skills/xb-mindmap/SKILL.md) giúp Codex chuyển slide, chương sách hoặc ghi chú thành sơ đồ và gửi vào XB Mindmap trên máy. Skill giữ ngôn ngữ chính của tài liệu và hỗ trợ ghi chú nghĩa tiếng Việt trên từ khóa tiếng Anh.
+
+1. Cài Python 3.9 trở lên. Trình chuyển đổi chỉ dùng thư viện chuẩn của Python.
+2. Tải [XB-Mindmap-Skill.zip](https://github.com/bachkosuy/XB-Mindmap/releases/download/v1.8.0/XB-Mindmap-Skill.zip). Giải nén thư mục `xb-mindmap` vào `%USERPROFILE%\.codex\skills\`. Kiểm tra tệp `%USERPROFILE%\.codex\skills\xb-mindmap\SKILL.md`. Nếu đã có bản tùy chỉnh, hãy sao lưu trước khi thay thế.
+3. Mặc định, skill tìm `XB Mindmap.exe` trong `%USERPROFILE%\XB-Mindmap`. Nếu cài ở nơi khác, mở PowerShell ngay tại thư mục chứa tệp EXE và chạy lệnh dưới đây.
+
+```powershell
+[Environment]::SetEnvironmentVariable('XB_MINDMAP_HOME', (Get-Location).Path, 'User')
+```
+
+4. Mở lại Codex, đính kèm tài liệu và nhập yêu cầu như sau.
+
+> $xb-mindmap Tạo sơ đồ từ slide này, giữ ngôn ngữ gốc và mở trong XB Mindmap.
+
+Khi chỉ cần tệp JSON, thêm yêu cầu “Chỉ xuất JSON”. Tùy chọn `--publish` của [trình chuyển đổi](skills/xb-mindmap/scripts/xb_map.py) gửi sơ đồ đến ứng dụng cục bộ, không tải lên GitHub.
+
 ## Thư viện và sao lưu
 
 Ứng dụng tạo thư mục `Data` cạnh tệp chạy. Sơ đồ nằm ở `Data/library.json`, tệp đính kèm nằm ở `Data/Attachments`. Đóng ứng dụng và sao lưu cả thư mục `Data` trước khi cập nhật hoặc chuyển máy. Bản tải về mở với thư viện mẫu. GitHub không đồng bộ thư viện cá nhân.

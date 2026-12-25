@@ -1,0 +1,4 @@
+interface:
+  display_name: "XB-Mindmap"
+  short_description: "Tự chọn bố cục theo nội dung và mở trong XB Mindmap"
+  default_prompt: "Dùng $xb-mindmap tạo sơ đồ theo ngôn ngữ chính của slide, sách hoặc chương sách, chọn bố cục phù hợp cho từng nhánh và mở trong XB Mindmap."
