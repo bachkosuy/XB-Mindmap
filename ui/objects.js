@@ -15,15 +15,19 @@ const shapes=[
  ['Đám mây','M14 75Q-8 65 7 46Q-2 20 22 22Q31 0 49 12Q67 -5 78 19Q100 15 93 41Q108 52 93 68Q99 92 76 86Q64 103 48 90Q30 104 24 85Q11 91 14 75Z',1.42,1.65],
  ['Ngôi sao','M4 36L25 30 23 6 46 20 61 1 67 25 94 17 83 41 99 56 77 64 83 89 59 79 44 99 36 75 10 86 19 60 1 51 16 46Z',1.95,2.07]
 ];
-const styleKeys=['shape','mode','opacity','align','underline','strike','bold','italic','color','fill','size','dash','study'];
+const styleKeys=['shape','braceLeft','tipRight','textY','mode','opacity','align','underline','strike','bold','italic','color','fill','size','dash','study'];
 let extras=new Set(),styleBuffer=null;
 function readProps(src,n){
  for(let key of ['shape','opacity','angle','minW','minH','dx','dy','shiftX','shiftY','layer']){
   if(Number.isFinite(src[key]))n[key]=clamp(src[key],-100000,100000)
  }
- for(let key of ['locked','underline','strike','preview'])if(src[key]===true)n[key]=true;
+ for(let key of ['locked','underline','strike','preview','braceLeft','tipRight','wrapW'])if(src[key]===true)n[key]=true;
  for(let key of ['symbol','section'])if(typeof src[key]==='string')n[key]=src[key].slice(0,90);
  if(['solid','outline','dotted','plain'].includes(src.mode))n.mode=src.mode;
+ if(src.conclusion===true)n.conclusion=true;
+ if(n.shape===10&&Array.isArray(src.braceBase)&&src.braceBase.length===2&&src.braceBase.every(v=>Number.isFinite(v)&&v>0&&v<=100000))n.braceBase=src.braceBase.slice();
+ if(Array.isArray(src.braceRefs)&&src.braceRefs.length===2)braceIDs(n,src.braceRefs.map(id=>typeof id==='string'?id:null));
+ if(['top','middle','bottom'].includes(src.textY))n.textY=src.textY;
  if(['left','center','right'].includes(src.align))n.align=src.align;
  if(Array.isArray(src.comments))n.comments=src.comments.filter(s=>typeof s==='string');
  if(!Number.isInteger(n.shape)||!shapes[n.shape])delete n.shape
@@ -32,6 +36,12 @@ function labelText(n){return (n.symbol?n.symbol+'  ':'')+n.text}
 function dimensions(n,w,h){
  let [,path,sx,sy,fy=0,fx=0]=shapes[n.shape||0];
  let bw=Math.max(w*sx,Math.min(n.minW||0,1600)),bh=Math.max(h*sy,Math.min(n.minH||0,1200));
+ if(n.shape===10){
+  bw=Math.max(w+braceBand,Math.min(n.minW||0,1600));
+  fx=(n.braceLeft?-1:1)*braceBand/(2*bw);
+  w=bw-braceBand
+ }else if(n.wrapW&&n.minW&&!n.figure)w=Math.max(w,bw/sx);
+ if(n.textY&&n.shape===10)fy=(n.textY==='top'?-1:n.textY==='bottom'?1:0)*Math.max(0,bh-h)/(2*bh);
  let angle=n.angle||0,rad=angle*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad));
  return {w:Math.ceil(bw*c+bh*s),h:Math.ceil(bw*s+bh*c),bw,bh,fx:fx*bw,fy:fy*bh,angle,tw:w}
 }
@@ -44,17 +54,18 @@ function skin(o,light){
  let path=shapes[n.shape||0][1],alpha=clamp(n.opacity??1,.1,1);
  if(n.study&&mode==='dotted'){bg=color;stroke=light?'#a99c9c':'#b4a4a7';ink=fg(color)}
  if(n.kind==='area'||n.kind==='frame')bg='none';
- if(n.shape===10){bg='none';ink=light?'#192739':'#edf2fa';stroke=color}
+ if(n.shape===10){path=bracePath(o);bg='none';ink=light?'#192739':'#edf2fa';stroke=color}
  let line='<path d="'+path+'" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-width="'+(mode==='dotted'?1.3:1.8)+'" fill="'+bg+'" stroke="'+stroke+'" '+(mode==='dotted'?'stroke-dasharray="4 4"':'')+'/>';
  if(n.kind==='frame')line=frameLine(n);
- return restyle(o,light,{line,ink,alpha,align:n.align||(n.text.includes('•')?'left':'center'),deco:([n.underline?'underline':'',n.strike?'line-through':''].join(' ').trim()||'none')})
+ return restyle(o,light,{line,ink,alpha,align:n.align||(n.text.includes('•')?'left':'center'),deco:([n.underline&&!n.formats?.length?'underline':'',n.strike?'line-through':''].join(' ').trim()||'none')})
 }
 function objectBody(o){
  let {n,bw,bh,fx,fy,tw,angle}=o,{line,ink,alpha,align,deco}=skin(o,db.light);
+ if(n.shape===10)line+='<path d="'+bracePath(o)+'" fill="none" stroke="transparent" stroke-width="12" vector-effect="non-scaling-stroke"/>';
  let special=boardSpecial(o);
  if(special)return '<div class="objFace" style="width:'+bw+'px;height:'+bh+'px;opacity:'+alpha+';transform:rotate('+angle+'deg)">'+special+'</div>'+(n.comments?.length?'<button class="bubble" data-do="comments:'+n.id+'">'+n.comments.length+'</button>':'');
- return '<div class="objFace" style="width:'+bw+'px;height:'+bh+'px;transform:rotate('+angle+'deg);opacity:'+alpha+';color:'+ink+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+line+'</svg><div class="label" style="width:'+(tw-18)+'px;transform:translate('+fx+'px,'+fy+'px);text-align:'+align+';text-decoration:'+deco+'">'+(n.figure?'<img class="fig" draggable="false" src="'+n.figure+'">':'')+phraseLabel(n,o.lines.join('\n'))+'</div></div>'+
- (n.locked?'<span class="padlock">🔒</span>':'<span class="grip" title="Kéo để đổi kích thước"></span>')+
+ return '<div class="objFace" style="width:'+bw+'px;height:'+bh+'px;transform:rotate('+angle+'deg);opacity:'+alpha+';color:'+ink+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+line+'</svg><div class="label" style="width:'+(tw-18)+'px;transform:translate('+fx+'px,'+fy+'px);text-align:'+align+';text-decoration:'+deco+'">'+(n.figure?'<img class="fig" draggable="false" src="'+n.figure+'">':'')+phraseLabel(n,o.lines.join('\n'))+'</div>'+braceControls(o)+'</div>'+
+ (n.locked?'<span class="padlock">🔒</span>':grips())+
  (n.comments?.length?'<button class="bubble" data-do="comments:'+n.id+'" aria-label="Bình luận">'+n.comments.length+'</button>':'')
 }
 function svgObject(o,light){
@@ -64,7 +75,8 @@ function svgObject(o,light){
  let s='<g transform="translate('+x+' '+y+') rotate('+angle+')" opacity="'+alpha+'"><g transform="translate('+(-bw/2)+' '+(-bh/2)+') scale('+(bw/100)+' '+(bh/100)+')">'+line+'</g><g transform="translate('+fx+' '+fy+')">';
  if(n.figure)s+='<image href="'+n.figure+'" x="-154" y="'+(-88-lines.length*size*.69)+'" width="308" height="168"/>';
  let xx=align==='center'?0:(tw/2-9)*(align==='left'?-1:1);
- lines.forEach((l,i)=>s+='<text x="'+xx+'" y="'+((n.kind==='frame'||n.kind==='area'?-bh/2+10+lines.length*size*.69:n.figure?88:0)+size*.34+(i-(lines.length-1)/2)*size*1.38)+'" text-anchor="'+({left:'start',center:'middle',right:'end'})[align]+'" font-family="Segoe UI,sans-serif" font-weight="'+weight+'" font-style="'+(n.italic?'italic':'normal')+'" text-decoration="'+deco+'" font-size="'+size+'" fill="'+ink+'">'+esc(l)+'</text>');
+ const richLines=exportLines(n,lines);
+ lines.forEach((l,i)=>s+='<text x="'+xx+'" y="'+((n.kind==='frame'||n.kind==='area'?-bh/2+10+lines.length*size*.69:n.figure?88:0)+size*.34+(i-(lines.length-1)/2)*size*1.38)+'" text-anchor="'+({left:'start',center:'middle',right:'end'})[align]+'" font-family="Segoe UI,sans-serif" font-weight="'+weight+'" font-style="'+(n.italic?'italic':'normal')+'" text-decoration="'+deco+'" font-size="'+size+'" fill="'+ink+'">'+richLines[i]+'</text>');
  return s+'</g></g>'
 }
 function sectionSVG(dict){
@@ -90,6 +102,7 @@ function toolbar(){if(regionToolbar())return;
  let a=(cmd,ic,t,on)=>btn(cmd,ic,t,'',on?'on':'');
  let sep='<span class="sep"></span>',mode=modeOf(n,n===map.root);
  bar.innerHTML=n.locked?a('lock','lock-open','Mở khóa (Shift + L)')+a('comments','message-square','Bình luận')+a('context','ellipsis','Thêm thao tác'):
+ (n.shape===10?btn('braceSide','arrow-left-right','Chuyển chữ qua phía bên kia dấu ngoặc','Đổi phía chữ','braceSwap')+a('braceLinks','git-merge','Liên kết hai ô · Ý chung hoặc kết luận',n.braceRefs?.every(Boolean))+a('braceFlip','flip-horizontal','Đảo đầu nhọn')+a('braceAlign','align-vertical-justify-center','Căn chữ theo chiều dọc')+sep:'')+
  a('read','book-open','Đọc nhánh')+(pos.get(sel)?.p?a('styleBranch','palette','Kiểu riêng cho nhánh'):'')+sep+a('typography','type','Định dạng chữ')+sep+a('shapes','shapes','Đổi hình dạng')+btn('color','','Màu sắc','<i class="dot" style="--c:'+pos.get(sel).color+'"></i>','sq')+sep+
  btn('mode:solid','','Tô đặc','<i class="sample solid"></i>','sq '+(mode==='solid'?'on':''))+btn('mode:outline','','Viền liền','<i class="sample"></i>','sq '+(mode==='outline'?'on':''))+btn('mode:dotted','','Viền đứt','<i class="sample dotted"></i>','sq '+(mode==='dotted'?'on':''))+sep+
  btn('opacity','','Độ mờ','<i class="checker"></i>','sq')+sep+a('symbols','smile-plus','Biểu tượng')+a('rotate','rotate-cw','Xoay ô')+sep+a('dup','copy','Nhân đôi')+a('comments','message-square','Bình luận',n.comments?.length)+sep+a('context','ellipsis','Thêm thao tác');
@@ -103,6 +116,7 @@ function context(n,x,y){
  if(!n.locked)s+=(n===map.root?'':item('cut','scissors','Cắt','Ctrl X'))+(buffer?item('paste','clipboard','Dán nhánh','Ctrl V'):'')+(n===map.root?'':item('delete','trash-2','Xóa','Del')+item('keep','unlink','Xóa và giữ kết nối','Ctrl Del'));
  s+='<hr>'+item('comments','message-square','Thêm bình luận','Ctrl Alt M')+item('note','sticky-note','Ghi chú');
  if(n.figure)s+=item('enlarge:'+n.id,'maximize-2','Xem hình lớn');
+ if(!n.locked&&n.shape===10)s+='<hr>'+item('braceSide','arrow-left-right','Đổi phía chữ')+sub('braceLinks','git-merge','Liên kết hai ô')+item('braceFlip','flip-horizontal','Đảo đầu nhọn')+sub('braceAlign','align-vertical-justify-center','Căn chữ theo chiều dọc');
  if(!n.locked&&pos.get(n.id)?.p)s+=sub('styleBranch','palette','Kiểu riêng cho nhánh');
  if(!n.locked)s+='<hr>'+item('shapes','shapes','Đổi hình dạng','›')+item('copyStyle','paintbrush','Sao chép kiểu','Ctrl Alt C')+(styleBuffer?item('pasteStyle','paint-roller','Dán kiểu','Ctrl Alt V'):'')+item('defaultStyle','bookmark','Lưu làm kiểu mặc định','Ctrl Shift D')+(db.defaultStyle?item('clearDefault','undo-2','Xóa kiểu mặc định'):'')+'<hr>'+sub('layers','layers','Sắp xếp lớp')+sub('alignment','align-start-vertical','Căn chỉnh')+item('component','component','Tạo thành phần','Ctrl Alt K');
  if(n.hideWire&&!n.locked)s+=item('restoreWire','git-fork','Hiện lại đường nối');
@@ -130,14 +144,16 @@ async function pngBlob(svg){
 async function copyAs(n,k){
  let svg=copySVG(n,k),text=k==='svg'?svg:k==='mermaid'?copyTree(n):k==='text'?n.text:k==='link'?'xb://'+map.id+'/'+n.id:k==='position'?'xb://'+map.id+'/view/'+[cam.x,cam.y,cam.z].join('/'):'';
  try{
+ if(k==='svg')text=await portableSVG(text);
  if(text)writeXBText(text);
- else await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob(svg)})]);
+ else await navigator.clipboard.write([new ClipboardItem({'image/png':portableSVG(svg).then(pngBlob)})]);
  toast(k==='link'||k==='position'?'Đã sao chép · Dùng ⚡ → Mở liên kết XB':'Đã sao chép vào bộ nhớ tạm')
  }catch(e){toast('Không thể sao chép. Hãy thử khi cửa sổ đang hoạt động.')}
 }
 function followXB(raw){
  if(!raw?.startsWith('xb://'))return toast('Cần liên kết xb://');
  let [m,k,...vals]=raw.slice(5).split('/'),a=db.maps.find(a=>!a.trash&&a.id===m);if(!a)return toast('Không tìm thấy sơ đồ');
+ if(!a.root)return whenLoaded(a,()=>followXB(raw));
  if(k==='view'&&vals.length===3&&vals.every(v=>Number.isFinite(+v))){if(map!==a)openMap(a);cam={x:+vals[0],y:+vals[1],z:clamp(+vals[2],.04,4)};transform();remember();save();return}
  let n=all(a.root).find(t=>t.id===k);if(!n)return toast('Không tìm thấy ô');
  if(map!==a)openMap(a);for(let p=parent(n);p;p=parent(p))p.fold=false;render();choose(n,true);save()
@@ -146,8 +162,15 @@ function objectAction(op,k,n,x,y){
  const pop=s=>popup(s,x,y),sub=(cmd,icon,label)=>item(cmd,icon,label,'›');
  let list=selectedNodes(),o=pos.get(n.id);
  switch(op){
+ case 'braceLinks':pop(braceOptions(n));break;
+ case 'meaning':applyMany(t=>{if(t.shape===10)t.conclusion=k==='result'});break;
+ case 'undock':detachBrace(n,o);break;
+ case 'braceSide':swapBraceLabel(n,o);break;
+ case 'braceFlip':applyMany(t=>{if(t.shape===10)t.tipRight=!t.tipRight});break;
+ case 'braceAlign':pop(['top','middle','bottom'].map((v,i)=>item('braceY:'+v,(n.textY||'middle')===v?'check':'align-vertical-justify-'+['start','center','end'][i],['Căn trên','Căn giữa','Căn dưới'][i])).join(''));break;
+ case 'braceY':applyMany(t=>{if(t.shape===10)t.textY=k});break;
  case 'shapes':shapeMenu(n,x,y);break;
- case 'shape':applyMany(t=>{t.shape=+k;if(modeOf(t,t===map.root)==='plain')t.mode='outline'});break;
+ case 'shape':applyMany(t=>{t.shape=+k;if(t.shape!==10){delete t.braceRefs;delete t.braceBase}if(modeOf(t,t===map.root)==='plain')t.mode='outline'});break;
  case 'mode':applyMany(t=>{t.mode=k;t.fill=k==='solid'||k==='dotted'&&t.study});break;
  case 'opacity':pop([1,.85,.7,.5,.3,.15].map(v=>item('alpha:'+v,n.opacity===v?'check':'circle',Math.round(v*100)+'%')).join(''));break;
  case 'alpha':applyMany(t=>t.opacity=+k);break;
@@ -155,10 +178,10 @@ function objectAction(op,k,n,x,y){
  case 'angle':applyMany(t=>t.angle=+k);break;
  case 'symbols':pop('<div class="emojiGrid">'+['⭐','💡','🎯','✔️','❌','⚠️','📌','🔍','❤️','🔥','📚','🧠','📈','💬','🏷️','🕒','☀️','🔑','📝','🚀'].map(s=>btn('symbol:'+s,'',s,s)).join('')+'</div>'+item('symbol:','x','Bỏ biểu tượng'));break;
  case 'symbol':applyMany(t=>t.symbol=k);break;
- case 'typography':pop(item('bold','bold','In đậm','Ctrl B')+item('italic','italic','In nghiêng','Ctrl I')+item('underline','underline','Gạch chân')+item('strike','strikethrough','Gạch ngang')+sub('size','type','Cỡ chữ')+'<hr>'+['Trái','Giữa','Phải'].map((l,i)=>item('alignText:'+['left','center','right'][i],['align-left','align-center','align-right'][i],'Căn '+l.toLowerCase())).join('')+item('bullet','list','Danh sách gạch đầu dòng')+item('numberList','list-ordered','Danh sách đánh số')+item('edit','pencil','Sửa chữ','F2'));break;
+ case 'typography':pop(item('bold','bold','In đậm','Ctrl B')+item('italic','italic','In nghiêng','Ctrl I')+item('underline','underline','Gạch chân','Ctrl U')+item('strike','strikethrough','Gạch ngang')+sub('size','type','Cỡ chữ')+'<hr>'+['Trái','Giữa','Phải'].map((l,i)=>item('alignText:'+['left','center','right'][i],['align-left','align-center','align-right'][i],'Căn '+l.toLowerCase())).join('')+item('bullet','list','Danh sách gạch đầu dòng')+item('numberList','list-ordered','Danh sách đánh số')+item('edit','pencil','Sửa chữ','F2'));break;
  case 'alignText':applyMany(t=>t.align=k);break;
- case 'bullet':case 'numberList':applyMany(t=>{let lines=t.text.split('\n'),re=op==='bullet'?/^• /:/^\d+\. /,clear=lines.every(l=>re.test(l));t.text=lines.map((l,i)=>(clear?'':op==='bullet'?'• ':(i+1)+'. ')+l.replace(/^(• |\d+\. )/,'')).join('\n')});break;
- case 'underline':case 'strike':applyMany(t=>t[op]=!t[op]);break;
+ case 'bullet':case 'numberList':applyMany(t=>{let lines=t.text.split('\n'),re=op==='bullet'?/^• /:/^\d+\. /,clear=lines.every(l=>re.test(l));const updated=lines.map((l,i)=>(clear?'':op==='bullet'?'• ':(i+1)+'. ')+l.replace(/^(• |\d+\. )/,'')).join('\n');relistText(t,lines,updated)});break;
+ case 'underline':case 'strike':applyMany(t=>{t[op]=!t[op];clearRangeStyle(t,op)});break;
  case 'commentClear':before();delete n.comments;changed();break;
  case 'comments':openThread(k?get(k):n);break;
  case 'copyStyle':styleBuffer=snapshotStyle(n);toast('Đã sao chép kiểu ô');break;
@@ -172,7 +195,7 @@ function objectAction(op,k,n,x,y){
  case 'section':modal('Khung bao quanh nhánh','<input id="value" maxlength="70" value="'+esc(n.section||n.text.slice(0,45))+'"><p>Để trống tên nếu muốn bỏ khung.</p>',v=>{before();n.section=v;changed()});break;
  case 'thumb':{let state=!n.preview;before();walk(map.root,t=>delete t.preview);if(state)n.preview=true;changed();toast(state?'Ảnh thu nhỏ đã dùng nhánh này':'Đã dùng ảnh toàn sơ đồ');break}
  case 'snap':applyMany(t=>{let a=pos.get(t.id);t.dx=(t.dx||0)+Math.round(a.x/16)*16-a.x;t.dy=(t.dy||0)+Math.round(a.y/16)*16-a.y});break;
- case 'resetPos':applyMany(t=>{for(let k of ['dx','dy','shiftX','shiftY','minW','minH','layer'])delete t[k]});break;
+ case 'resetPos':applyMany(t=>{for(let k of ['dx','dy','shiftX','shiftY','minW','minH','wrapW','layer'])delete t[k]});break;
  case 'layers':pop([['forward','Đưa lên một lớp','Ctrl ]'],['front','Đưa lên trên cùng',']'],['backward','Lùi một lớp','Ctrl ['],['back','Đưa xuống dưới cùng','[']].map(([v,l,h])=>item('layer:'+v,'layers',l,h)).join(''));break;
  case 'layer':{
  let a=ordered(pos).map(t=>t.n),move=a.filter(t=>list.includes(t)&&!t.locked),others=a.filter(t=>!move.includes(t));
@@ -203,4 +226,136 @@ function extraKey(e,k,ctrl){
  e.altKey&&'ahdwvs'.includes(k)?'alignBoxes:'+'ahdwvs'.indexOf(k):
  k===']'?(ctrl?'layer:forward':'layer:front'):k==='['?(ctrl?'layer:backward':'layer:back'):e.shiftKey&&k==='l'?'lock':null;
  if(!cmd)return false;e.preventDefault();act(cmd);return true
+}
+
+// Dimensions are local to the shape, selection handles are in board coordinates.
+const braceBand=36;
+function bracePath(o){
+ const edge=o.n.braceLeft?o.bw-braceBand:0;
+ const x=p=>100*(edge+3+(o.n.tipRight?1-p:p)*(braceBand-6))/o.bw;
+ const a=x(1),b=x(.53),c=x(0),r=Math.min(23,1500/o.bh);
+ const point=([x,y])=>100*x/o.bw+' '+100*y/o.bh;
+ const start=o.dockPoints?'M'+point(o.dockPoints[0])+' L':'M';
+ const end=o.dockPoints?' L'+point(o.dockPoints[1]):'';
+ return start+a+' 1 Q'+b+' 1 '+b+' '+(1+r)+' V'+(50-r)+' Q'+b+' 50 '+c+' 50 Q'+b+' 50 '+b+' '+(50+r)+' V'+(99-r)+' Q'+b+' 99 '+a+' 99'+end
+}
+function braceOffset(o){
+ let d=(o.bw-braceBand)/2*(o.n.braceLeft?1:-1),rad=o.angle*Math.PI/180;
+ return {x:d*Math.cos(rad),y:d*Math.sin(rad)}
+}
+function pinBrace(n,old){
+ if(n.braceRefs)return;
+ const a=braceOffset(old),b=braceOffset({n,...measure(n,!old.p)});
+ keepPositions(new Map([[n.id,{x:old.x+a.x-b.x,y:old.y+a.y-b.y}]]))
+}
+function swapBraceLabel(n,o){
+ if(n.locked||n.shape!==10)return;
+ before();const old={...o,n:{...n}};n.braceLeft=!n.braceLeft;pinBrace(n,old);changed()
+}
+function grips(){
+ return ['n','s','e','w','nw','ne','sw','se'].map(dir=>'<span class="grip" data-edge="'+dir+'" style="cursor:'+dir+'-resize" title="Kéo để đổi kích thước"></span>').join('')
+}
+function resizeBox(d,dx,dy){
+ const o=pos.get(d.n.id),n={...d.n},edge=d.resize;
+ const sx=edge.includes('e')?1:edge.includes('w')?-1:0,sy=edge.includes('s')?1:edge.includes('n')?-1:0;
+ const rad=o.angle*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad));
+ // For diagonal rotations, the board-aligned bounds are square.
+ if(c>.001&&s>.001){
+  let k=(sx*dx+sy*dy)/(Math.abs(sx)+Math.abs(sy));
+  n.minW=clamp(o.bw*(1+k/o.w),40,1600);n.minH=clamp(o.bh*(1+k/o.h),26,1200)
+ }else{
+  if(sx)n[s>.5?'minH':'minW']=clamp(o.w+sx*dx,40,s>.5?1200:1600);
+  if(sy)n[s>.5?'minW':'minH']=clamp(o.h+sy*dy,26,s>.5?1600:1200)
+ }
+ const widthChanged=(sx&&c>.001)||(sy&&s>.001);
+ const heightChanged=(sy&&c>.001)||(sx&&s>.001);
+ if(widthChanged)n.wrapW=true;
+ if(n.shape===10){
+  if(!widthChanged)n.minW=o.bw;
+  if(!heightChanged)n.minH=o.bh;
+  rememberBraceSize(n,o)
+ }
+ let m={...o,n,...measure(n,!o.p)};
+ m.x=o.x+sx*(m.w-o.w)/2;m.y=o.y+sy*(m.h-o.h)/2;
+ return m
+}
+function previewBox(d,dx,dy){
+ let m=resizeBox(d,dx,dy),el=$('n'+d.n.id);
+ Object.assign(el.style,{width:m.w+'px',height:m.h+'px',left:(m.x-m.w/2)+'px',top:(m.y-m.h/2)+'px'});
+ const face=el.querySelector('.objFace'),next=document.createElement('template');
+ next.innerHTML=objectBody(m);face.replaceWith(next.content.firstElementChild);
+ let original=pos.get(d.n.id);pos.set(d.n.id,m);
+ try{redrawIncident(d.n);followSources(new Set([d.n.id]))}finally{pos.set(d.n.id,original)}
+}
+function commitBox(d,dx,dy){
+ const m=resizeBox(d,dx,dy);
+ for(const k of ['minW','minH','wrapW'])if(m.n[k]!=null)d.n[k]=m.n[k];
+ keepPositions(new Map([[d.n.id,m]]))
+}
+function positionEditor(input,n,o){
+ const draft={...n,text:input.value},m={...o,n:draft,...measure(draft,!o.p)};
+ if(n.braceRefs)dockShape(m,pos);
+ const face=input.parentElement,style=skin(m,db.light);
+ const brace=n.shape===10,frame=['area','frame'].includes(n.kind);
+ const shift=brace?(m.bw-o.bw)/2*(n.braceLeft?-1:1):0;
+ face.style.width=m.bw+'px';face.style.height=m.bh+'px';
+ face.style.transform='rotate('+m.angle+'deg) translateX('+shift+'px)';
+ face.querySelector('svg').innerHTML=style.line;
+ const y=frame?9+m.lines.length*m.size*.69:m.bh/2+m.fy+(n.figure?88:0);
+ if(brace)input.style.fontSize=m.size+'px';
+ Object.assign(input.style,{width:Math.max(22,m.tw-18)+'px',height:'auto',left:(m.bw/2+m.fx)+'px',top:y+'px',textAlign:style.align,color:style.ink,textDecoration:style.deco});
+ input.style.height=Math.ceil(input.scrollHeight+1)+'px';
+}
+
+
+
+async function testShapeEditing(ok,shot){
+ const old=map,light=db.light;
+ const m=make('Giá trị trong doanh nghiệp',node('Giá trị tạo ra'));
+ db.light=true;
+ const a=loose({shape:10,text:'Dấu ngoặc',minW:198,minH:208,color:'#597ec4',bold:true},-242,0);
+ const b=loose({text:'Giá trị cho khách hàng\nLợi ích khi sử dụng sản phẩm',size:18,minW:324,minH:88,align:'left',color:'#547ce3'},-110,-60);
+ const c=loose({text:'Giá trị cho cổ đông\nLợi ích từ khoản đầu tư',size:18,minW:324,minH:88,align:'left',color:'#547ce3'},-110,60);
+ m.root.kids.push(b,c,a);m.root.dx=235;
+ db.maps.push(m);openMap(m);choose(a);
+ const id=a.id,el=()=>$('n'+id),o=()=>pos.get(id);
+ const key=(k,extra={})=>$('editor').dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true,...extra}));
+ const near=(a,b)=>Math.abs(a-b)<1.1;
+ const input=v=>{$('editor').value=v;$('editor').dispatchEvent(new Event('input'))};
+ const spine=()=>o().x+braceOffset(o()).x;
+ const beforeX=spine();
+ begin(a);input('“Giá trị”');
+ ok(getComputedStyle($('editor')).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(el().querySelector('.objFace')).visibility==='visible','transparent edit');
+ ok(!el().querySelector('.objFace svg path').getAttribute('fill').includes('#'),'open brace');
+ ok(key('Enter',{shiftKey:true})&&edit===a,'Shift Enter newline');
+ ok(key('Enter',{isComposing:true})&&edit===a,'IME Enter');
+ key('Enter');ok(!edit&&pos.size===4&&a.text==='“Giá trị”','Enter commits brace');
+ act('braceSide');ok(o().fx<0&&near(beforeX,spine()),'label left with fixed brace');
+ act('braceFlip');ok(a.tipRight&&near(beforeX,spine()),'flip tip');
+ act('braceY:top');ok(o().fy<0,'top');act('braceY:bottom');ok(o().fy>0,'bottom');act('braceY:middle');
+ act('braceFlip');ok(picture(map.root).includes('“Giá trị”'),'SVG brace label');
+ fit();begin(a);input('“Giá trị”');$('editor').setSelectionRange(1,8);
+ if(location.search==='?test'&&window.captureBraces)await shot('map');
+ key('Enter');
+ if(window.captureBraces){act('theme');await shot('home');act('theme')}
+ const nget=()=>get(id);
+ function resize(dir,dx,dy,who=id){
+  let g=$('n'+who).querySelector('[data-edge="'+dir+'"]'),r=g.getBoundingClientRect();
+  let x=r.left+r.width/2,y=r.top+r.height/2;
+  ok(document.elementFromPoint(x,y)?.closest('.grip')===g,'hit '+dir);
+  const event=(type,x,y)=>new PointerEvent('pointer'+type,{button:0,pointerId:3,clientX:x,clientY:y,bubbles:true,cancelable:true});
+  g.dispatchEvent(event('down',x,y));board.dispatchEvent(event('move',x+dx,y+dy));board.dispatchEvent(event('up',x+dx,y+dy))
+ }
+ for(let dir of ['w','e','n','s','nw','ne','se','sw']){
+  let p=o(),x=dir.includes('e')?1:dir.includes('w')?-1:0,y=dir.includes('n')?-1:dir.includes('s')?1:0;
+  resize(dir,32*x,24*y);
+  let q=o();ok(near(q.x-x*q.w/2,p.x-x*p.w/2)&&near(q.y-y*q.h/2,p.y-y*p.h/2)&&near(q.w,p.w+Math.abs(x)*32/cam.z)&&near(q.h,p.h+Math.abs(y)*24/cam.z),'anchored '+dir);
+  undo();ok(near(o().w,p.w)&&near(o().h,p.h),'undo '+dir)
+ }
+ begin(nget());input('');key('Enter');ok(!edit&&!nget().text&&near(spine(),beforeX),'empty brace');undo();
+ let target=get(b.id);choose(target);let width=pos.get(b.id).w;resize('e',-152,0,b.id);
+ ok(pos.get(b.id).w<width&&pos.get(b.id).lines.length>=3,'narrow and wrap');undo();
+ let copy={};readProps({...nget(),tipRight:true,textY:'bottom'},copy);
+ ok(copy.braceLeft&&copy.tipRight&&copy.textY==='bottom','read brace options');
+ db.light=light;db.maps=db.maps.filter(v=>v!==m);openMap(old)
 }

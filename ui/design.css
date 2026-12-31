@@ -137,3 +137,17 @@ summary{cursor:pointer;font-weight:600;color:var(--accent)}
 }
 .reader .blockTitle .role-formula{font-weight:650}
 .reader article .largeFig:hover{background:#fff;box-shadow:0 0 0 2px var(--accent)}
+
+
+.reader .branchPhotos{margin:28px 0 8px;min-width:0}
+.reader .branchPhotos h2,.branchPhotos figcaption{display:flex;align-items:center;gap:12px}
+.reader .branchPhotos h2{margin:0 0 14px;font-size:21px;font-weight:650}
+.branchPhotos h2 svg{color:var(--accent);width:21px}
+.branchPhotos h2 small,.photoNum{background:color-mix(in srgb,var(--tone) 20%,var(--side));color:var(--txt);border-radius:7px;font-size:14px;font-weight:650;min-width:27px;padding:2px 8px;text-align:center}
+.branchPhotos figure{margin:0 0 18px;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--side)}
+.branchPhotos figcaption{font-weight:600;padding:12px 18px;background:color-mix(in srgb,var(--tone) 8%,var(--side));border-bottom:1px solid var(--line)}
+.branchPhotos figcaption .grow{min-width:0}
+.branchPhotos figure .largeFig{margin:14px auto;width:min(95%,780px);padding:6px}
+.branchPhotos .photoCaption{padding:0 18px 14px;white-space:pre-wrap;text-align:center;font-size:16px}
+.hasIdeas .branchPhotos{margin-right:38px}
+.node .label:has(.fig):has(.phraseCanvas:empty) .fig{margin-bottom:0}

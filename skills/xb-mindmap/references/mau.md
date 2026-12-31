@@ -17,6 +17,23 @@
 
 Trong một bài thống kê, đặt trung bình cộng và trung vị ngang cấp. Dưới trung vị, tách cách xử lý số quan sát lẻ và chẵn. Nếu bài cho một bộ số liệu để luyện tập, giữ bộ số liệu cạnh câu hỏi và chỉ đưa lời giải khi được yêu cầu.
 
+## Ví dụ với biểu đồ
+
+Trong bài kế toán quản trị, đặt từng cách phân loại chi phí dưới một đề mục riêng. Dưới biến phí, đặt nhận xét về quan hệ giữa sản lượng và tổng biến phí thành một ý, rồi đặt biểu đồ nguồn cạnh ý đó. Nếu có tệp PNG trích từ tài liệu, dàn ý có thể dùng cấu trúc sau.
+
+```text
+# Ứng xử của chi phí
+  - Phân loại theo mức độ hoạt động
+  ! tree
+    - Biến phí
+      - Tổng biến phí thay đổi theo sản lượng
+      - Biểu đồ tổng biến phí
+      ! example
+      @ bien-phi.png
+```
+
+Khi đọc nhánh, kiểm tra biểu đồ nằm dưới phần Hình ảnh với tên ô nguồn là Biến phí. Khi tài liệu có nhiều cách phân loại, hãy tách từng tiêu chí và kiểm tra đủ các thành viên của mỗi nhóm.
+
 ## Kiểm tra trước khi gửi
 
 Đọc từ gốc đến một nút sâu nhất để kiểm tra quan hệ giữa các ý. Đối chiếu từng nhóm với đề mục gốc, kể cả ví dụ, điều kiện, ngoại lệ và phần cuối bài. Đảm bảo có thể phân biệt các nhánh bằng nhãn khi chuyển giữa giao diện sáng và tối.

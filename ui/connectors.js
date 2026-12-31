@@ -309,6 +309,7 @@ function remapLines(lines,ids){
  return out
 }
 function pruneLines(ids){
+ walk(map.root,n=>{if(n.braceRefs)braceIDs(n,n.braceRefs.map(id=>ids.has(id)?null:id))});
  if(map.root.lines)map.root.lines=map.root.lines.filter(l=>!ids.has(l.start)&&!ids.has(l.end))
 }
 function copyLines(){

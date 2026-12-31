@@ -131,10 +131,10 @@ function traceRegion(e){
   board.classList.add('brushing');$('groupFrame').hidden=true;
   let [x,y]=world(e),l=Math.min(x,d.px),t=Math.min(y,d.py),r=Math.max(x,d.px),b=Math.max(y,d.py);
   setRect($('rubber'),cam.x+l*cam.z,cam.y+t*cam.z,cam.x+r*cam.z,cam.y+b*cam.z);
-  let pad=1/cam.z,contains=a=>a.l>=l-pad&&a.r<=r+pad&&a.t>=t-pad&&a.b<=b+pad;
+  const pad=.5/cam.z,box={l:l-pad,t:t-pad,r:r+pad,b:b+pad};
   let ids=new Set(d.ids),wires=new Set(d.wires);
-  for(let [id,a] of d.bounds)if(contains(a))ids.add(id);
-  for(let w of wireIndex.values())if((ids.has(w.from)&&ids.has(w.to))||contains(wireBounds(w)))wires.add(w.key);
+  for(let [id,a] of d.bounds)if(touchesBox(a,box))ids.add(id);
+  for(let w of wireIndex.values())if((ids.has(w.from)&&ids.has(w.to))||wireTouches(w,box))wires.add(w.key);
   let list=[...ids];sel=list.shift()||null;extras=new Set(list);selectedWires=wires;
   $('rubber').dataset.total=ids.size+wires.size;highlightGroup()
  }else{
@@ -143,7 +143,7 @@ function traceRegion(e){
    let o=pos.get(id);o.x=p.x+d.dx;o.y=p.y+d.dy;
    $('n'+id).style.transform='translate('+d.dx+'px,'+d.dy+'px)'
   }
-  previewRoutes=d;
+  followSources(new Set(d.points.keys()));previewRoutes=d;
   try{drawWires()}finally{previewRoutes=null}
   for(let k of selectedWires)wireIndex.get(k)?.el.classList.add('lit');
   hull=selectionBounds();placeFrame()
@@ -248,6 +248,7 @@ function wireMetadata(src,n){
  }
 }
 function remapLinks(n,ids){
+ if(n.braceRefs)braceIDs(n,n.braceRefs.map(id=>ids.get(id)));
  if(n.lines)n.lines=remapLines(n.lines,ids);
  if(n.linkStyles)n.linkStyles=Object.fromEntries(Object.entries(n.linkStyles).filter(([id])=>ids.has(id)).map(([id,s])=>[ids.get(id),s]));
  if(n.linkBends)n.linkBends=Object.fromEntries(Object.entries(n.linkBends).filter(([id])=>ids.has(id)).map(([id,p])=>[ids.get(id),p]));
@@ -271,3 +272,54 @@ function boardWheel(e){
  cam.x-=dx;cam.y-=dy;transform();remember();save()
 }
 
+
+// Inclusive intersection, also for zero-width sweeps and tangent edges.
+function touchesBox(a,b){
+ return a.l<=b.r&&a.r>=b.l&&a.t<=b.b&&a.b>=b.t
+}
+function segmentHits([x,y],[u,v],box){
+ let lo=0,hi=1;
+ for(const [origin,delta,min,max] of [[x,u-x,box.l,box.r],[y,v-y,box.t,box.b]]){
+  if(!delta){if(origin<min||origin>max)return false;continue}
+  const a=(min-origin)/delta,b=(max-origin)/delta;
+  lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+  if(lo>hi)return false
+ }
+ return true
+}
+function pathHits(points,box){
+ return points.some((p,i)=>i>0&&segmentHits(points[i-1],p,box))
+}
+function arrowHits(p,q,width,box){
+ if(!q)return false;
+ const r=7+width*1.6,a=Math.atan2(p[1]-q[1],p[0]-q[0]),x=Math.cos(a)*r,y=Math.sin(a)*r;
+ const corner=k=>[p[0]-x-k*y/2,p[1]-y+k*x/2];
+ if(pathHits([p,corner(1),corner(-1),p],box))return true;
+ const dx=box.l-p[0],dy=box.t-p[1],along=-(dx*x+dy*y);
+ return along>=0&&along<=r*r&&Math.abs(dx*y-dy*x)*2<=along
+}
+function wireTouches(w,box){
+ const pad=w.width/2,stroke={l:box.l-pad,r:box.r+pad,t:box.t-pad,b:box.b+pad};
+ if(!touchesBox(wireBounds(w),stroke))return false;
+ if(w.style.label){
+  const b=w.el.querySelector('.wireLabel rect').getBBox();
+  if(touchesBox(box,{l:b.x,t:b.y,r:b.x+b.width,b:b.y+b.height}))return true
+ }
+ const p=w.points;
+ if((w.arrow==='start'||w.arrow==='both')&&arrowHits(p[0],p[1],w.width,box))return true;
+ if((w.arrow==='end'||w.arrow==='both')&&arrowHits(p.at(-1),p.at(-2),w.width,box))return true;
+ if(w.type!=='smooth'&&w.type!=='rounded')return pathHits(p,stroke);
+ // Cache a polyline per rendered path, subdividing only where it curves.
+ if(!w.samples){
+  const path=w.el.querySelector('.wireHit'),len=path.getTotalLength(),pts=[p[0]];
+  const point=d=>{const q=path.getPointAtLength(d);return [q.x,q.y]};
+  function sample(a,b,x,y,level){
+   const d=(a+b)/2,m=point(d),span=b-a;
+   if(level<12&&span>1&&(span>64||Math.hypot(x[0]-y[0],x[1]-y[1])<span-.03||Math.hypot(m[0]-(x[0]+y[0])/2,m[1]-(x[1]+y[1])/2)>.2)){
+    sample(a,d,x,m,level+1);sample(d,b,m,y,level+1)
+   }else pts.push(y)
+  }
+  sample(0,len,p[0],p.at(-1),0);w.samples=pts
+ }
+ return pathHits(w.samples,stroke)
+}

@@ -4,9 +4,7 @@
 .objFace>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .objFace>.label{flex:none;position:relative;white-space:pre;overflow-wrap:normal}
 .node textarea{z-index:5;color:var(--txt)}
-.grip{position:absolute;bottom:-8px;right:-8px;cursor:nwse-resize;padding:4px;display:none}
-.grip:after{content:"";display:block;width:7px;height:7px;border-radius:2px;border:1.5px solid #78bffa;background:#192735}
-.chosen .grip{display:block}.padlock{position:absolute;right:-10px;top:-13px;font-size:13px}
+.padlock{position:absolute;right:-10px;top:-13px;font-size:13px}
 .bubble{position:absolute;top:-12px;left:-9px;border-radius:20px;color:white;background:#8949eb;font-size:12px;height:22px;padding:0 7px}
 #bar{padding:5px;gap:2px;border-radius:11px;max-width:calc(100% - 15px);overflow:auto;z-index:4}
 #bar .sq{width:32px;height:31px}#bar button.on,#menu .on{background:#287dce;color:white}
@@ -22,8 +20,37 @@
 #menu .shapeGrid button:nth-child(3) svg,#menu .shapeGrid button:nth-child(12) svg{width:18px}
 #menu button{height:29px}#menu hr{margin:4px 0}.menuHint{font-size:12px;padding:6px}
 .commentLine{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--side);padding:10px 14px;border-radius:10px;margin:7px 0}
-.node:has(textarea) .objFace{visibility:hidden}
+
 .node.chosen,.node:hover{z-index:2}
 .node .handle{color:white;text-shadow:0 1px 3px #111}
 #menu{max-height:calc(100vh - 24px)}#menu button:hover{background:var(--hover)}
 
+
+/* Only the editable text replaces its label, never the shape behind it. */
+.node:has(#editor) .label{visibility:hidden}
+.node:has(#editor) .label img{visibility:visible}
+.node:has(#editor) .handle,.node:has(#editor) .grip{display:none}
+.node .objFace #editor{background:transparent;box-shadow:none;border:0;outline:0;border-radius:0;inset:auto;transform:translate(-50%,-50%);pointer-events:auto;padding:0;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.38;caret-color:currentColor;min-height:1.38em}
+#editor::selection{background:#3a85e3;color:white}
+.node.chosen:has(.grip){outline:1.5px solid #4aabff;outline-offset:0;border-radius:2px;z-index:3}
+.node:has(#editor){outline:1px dashed #599ee298;z-index:9}
+.node.brace:not(.chosen){pointer-events:none}
+.node.brace .objFace>svg path{pointer-events:stroke;cursor:move}
+.node.brace .label,.node.brace .bubble,.node.brace .handle.folded{pointer-events:auto}
+.grip{position:absolute;display:none;z-index:3;touch-action:none;--wide:clamp(9px,var(--hit,12px),24px);--half:calc(var(--wide)/-2)}
+.chosen .grip{display:block}
+.grip[data-edge=n],.grip[data-edge=s]{left:0;right:0;height:var(--wide)}
+.grip[data-edge=e],.grip[data-edge=w]{top:0;bottom:0;width:var(--wide)}
+.grip[data-edge^=n]{top:var(--half)}
+.grip[data-edge^=s]{bottom:var(--half)}
+.grip[data-edge$=e]{right:var(--half)}
+.grip[data-edge$=w]{left:var(--half)}
+.grip[data-edge=nw],.grip[data-edge=ne],.grip[data-edge=sw],.grip[data-edge=se]{width:var(--wide);height:var(--wide)}
+.grip:after{content:"";position:absolute;left:50%;top:50%;width:clamp(4px,calc(var(--wide)*.47),12px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #499df5;background:var(--side);border-radius:1px}
+.grip:is([data-edge=n],[data-edge=s],[data-edge=e],[data-edge=w]):after{background:#4aabff;border-radius:100%}
+.grip:hover:after{background:#1c88f9;box-shadow:0 0 0 3px #469aff45}
+.node.chosen .handle:not(.south){margin-inline:-6px}
+.node.chosen .handle.south{margin-top:6px}
+.node.chosen .bubble{z-index:4;left:-17px;top:-18px}
+#bar .braceSwap{color:var(--txt);font-weight:600;gap:6px;white-space:nowrap;font-size:13px}
+#bar .braceSwap:hover{background:var(--hover)}

@@ -15,15 +15,65 @@ class XB : Form {
     [DllImport("user32")] static extern bool IsIconic(IntPtr h);
     static string home=AppDomain.CurrentDomain.BaseDirectory;
     static bool test;
-    static string dir,db;
+    static string dir;
+    static LibraryStore storage;
+    bool quitting;
     const string site="https://xb-mindmap.local/";
     WebView2 web=new WebView2();
     bool closing,ready;
     string vault;
     string inbox,active="";
     readonly System.Windows.Forms.Timer watch=new System.Windows.Forms.Timer();
+    readonly System.Windows.Forms.Timer nap=new System.Windows.Forms.Timer();
+    readonly Stopwatch minimized=new Stopwatch();
+    string session="";
+    int generation;
+    bool busy;
+    bool Down {get{return WindowState==FormWindowState.Minimized;}}
+    void Wake(){
+        generation++;
+        nap.Stop();
+        if(web==null){
+            web=new WebView2();
+            Mount();
+            Init(this,EventArgs.Empty);
+        }else if(ready){
+            web.Visible=true;
+            web.CoreWebView2.Resume();
+        }
+    }
+    void Schedule(){
+        if(!Down){Wake();return;}
+        generation++;
+        minimized.Restart();
+        nap.Interval=30000;
+        nap.Start();
+    }
+    async void Sleep(object sender,EventArgs args){
+        if(!Down||closing||quitting||!ready||busy||active!="")return;
+        int ticket=generation;
+        busy=true;
+        try{
+            var c=web.CoreWebView2;
+            if(minimized.ElapsedMilliseconds>=300000){
+                nap.Interval=30000;
+                c.Resume();
+                c.PostWebMessageAsString("sleep:"+ticket);
+                return;
+            }
+            if(await c.ExecuteScriptAsync("canSleep()")!="true"||ticket!=generation||!Down||active!=""||closing)return;
+            web.Visible=false;
+            bool suspended=await c.TrySuspendAsync();
+            if(ticket!=generation||!Down||active!=""||closing){c.Resume();return;}
+            if(suspended)nap.Interval=(int)Math.Max(1000,300500-minimized.ElapsedMilliseconds);
+        }catch(Exception){if(web!=null&&!web.IsDisposed)web.Visible=true;}
+        finally{busy=false;}
+    }
+    void Mount(){
+        web.Dock=DockStyle.Fill;web.DefaultBackgroundColor=BackColor;Controls.Add(web);
+    }
     void Poll(object sender, EventArgs args){
-        if(!ready||closing||active!="")return;
+        if(closing||quitting||active!=""||(!ready&&web!=null))return;
         try{
             foreach(string f in Directory.EnumerateFiles(inbox,"*.xbrequest")){
                 var token=Path.GetFileNameWithoutExtension(f);
@@ -31,6 +81,7 @@ class XB : Form {
                 if(!Guid.TryParseExact(token,"N",out guid))continue;
                 if(File.Exists(Path.Combine(inbox,token+".ok"))||File.Exists(Path.Combine(inbox,token+".error")))continue;
                 if(new FileInfo(f).Length>8388608){File.WriteAllText(Path.Combine(inbox,token+".error"),"Over 8 MiB");continue;}
+                if(Down){WindowState=FormWindowState.Maximized; if(!ready)return;}
                 string body=File.ReadAllText(f);
                 web.CoreWebView2.PostWebMessageAsString("incoming:"+token+":"+body);
                 active=token;break;
@@ -47,7 +98,7 @@ class XB : Form {
     [STAThread] static void Main(string[] args){
         test=args.Contains("--test");
         dir=Path.Combine(home,test?"TestData":"Data");
-        db=Path.Combine(dir,"library.json");
+        storage=new LibraryStore(dir);
         Directory.CreateDirectory(dir);
         bool first;
         using(var guard=new Mutex(true,"Local\\XB_Mindmap_1398"+test,out first)){
@@ -68,9 +119,17 @@ class XB : Form {
         BackColor=Color.FromArgb(14,22,31); MinimumSize=new Size(830,540);
         if(test){ClientSize=new Size(1440,850);StartPosition=FormStartPosition.Manual;Location=new Point(-4000,-3000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
-        web.Dock=DockStyle.Fill; web.DefaultBackgroundColor=BackColor;Controls.Add(web);
+        Mount();
+        nap.Tick+=Sleep;
+        bool wasDown=false;
+        Resize+=(s,e)=>{
+            if(closing||Down==wasDown)return;
+            wasDown=Down;
+            Schedule();
+        };
+        FormClosed+=(s,e)=>{nap.Dispose();watch.Dispose();};
         Shown+=Init;
-        FormClosing+=(s,e)=>{if(ready&&!closing&&!test){e.Cancel=true;web.CoreWebView2.PostWebMessageAsString("close");}};
+        FormClosing+=(s,e)=>{if(ready&&!closing&&!test){e.Cancel=true;if(quitting)return;quitting=true;Wake();web.CoreWebView2.PostWebMessageAsString("close");}};
     }
     void Fail(string m){
         if(test)File.WriteAllText(Path.Combine(dir,"result.txt"),m);
@@ -87,11 +146,12 @@ class XB : Form {
             c.SetVirtualHostNameToFolderMapping("xb-mindmap.local",Path.Combine(home,"ui"),CoreWebView2HostResourceAccessKind.Deny);
             vault=Path.Combine(dir,"Attachments");Directory.CreateDirectory(vault);
             c.SetVirtualHostNameToFolderMapping("xbmedia.local",vault,CoreWebView2HostResourceAccessKind.DenyCors);
+            c.SetVirtualHostNameToFolderMapping("xbfig.local",storage.Figures,CoreWebView2HostResourceAccessKind.DenyCors);
             c.NavigationStarting+=(s,a)=>{if(!a.Uri.StartsWith(site,StringComparison.Ordinal))a.Cancel=true;};
             c.NewWindowRequested+=(s,a)=>{a.Handled=true;};
             c.WebMessageReceived+=Message;
-            c.ProcessFailed+=(s,a)=>{ready=false;Fail("WebView2: "+a.ProcessFailedKind);};
-            if(!test){
+            c.ProcessFailed+=(s,a)=>{if(web==null||web.CoreWebView2!=c)return;ready=false;Fail("WebView2: "+a.ProcessFailedKind);};
+            if(!test&&inbox==null){
                 inbox=Path.Combine(dir,"Inbox");
                 Directory.CreateDirectory(inbox);
                 watch.Interval=750;watch.Tick+=Poll;watch.Start();
@@ -99,26 +159,41 @@ class XB : Form {
             c.Navigate(site+"index.html"+(test?"?test":""));
         }catch(Exception x){Fail(x.ToString());closing=true;Close();}
     }
-    void Save(string data){
-        if(!data.StartsWith("{")||!data.EndsWith("}"))throw new InvalidDataException();
-        string tmp=db+".tmp";
-        File.WriteAllText(tmp,data,new UTF8Encoding(false));
-        if(File.Exists(db)){
-            string daily=Path.Combine(dir,"backup-"+DateTime.Today.ToString("yyyy-MM-dd")+".json");
-            if(!File.Exists(daily)){
-                File.Copy(db,daily);
-                foreach(var f in Directory.GetFiles(dir,"backup-????-??-??.json").OrderByDescending(t=>t).Skip(14))File.Delete(f);
-            }
-            File.Replace(tmp,db,db+".bak");
-        }else File.Move(tmp,db);
-    }
     async void Message(object sender,CoreWebView2WebMessageReceivedEventArgs a){
-        if(!a.Source.StartsWith(site,StringComparison.Ordinal))return;
+        if(web==null||sender!=web.CoreWebView2||!a.Source.StartsWith(site,StringComparison.Ordinal))return;
         var c=web.CoreWebView2;
         string msg=a.TryGetWebMessageAsString();
         int split=msg.IndexOf(':');if(split<0)return;
         string op=msg.Substring(0,split),data=msg.Substring(split+1);
         try{
+            if(op=="tree"||op=="image"||op=="storeImage"){
+                int p=data.IndexOf(':');
+                if(p<0)return;
+                string token=data.Substring(0,p),arg=data.Substring(p+1);
+                string result;
+                try{result="asset:"+token+":"+await System.Threading.Tasks.Task.Run(()=>storage.Asset(op,arg));}
+                catch(Exception){result="assetError:"+token+":";}
+                if(!IsDisposed&&web!=null&&web.CoreWebView2==c)c.PostWebMessageAsString(result);
+                return;
+            }
+            if(op=="sleep"){
+                if(!ready||!Down||closing||active!=""||sender!=c)return;
+                var parts=data.Split(new[]{'\n'},3);
+                if(parts.Length!=3||parts[0]!=generation.ToString())return;
+                await storage.Save(parts[2]);
+                if(!ready||!Down||closing||quitting||active!=""||web==null||web.CoreWebView2!=c||parts[0]!=generation.ToString())return;
+                session=parts[1];
+                ready=false;
+                nap.Stop();
+                BeginInvoke(new Action(()=>{
+                    if(!Down||closing||active!=""||parts[0]!=generation.ToString()){
+                        ready=true;web.Visible=true;c.Resume();session="";return;
+                    }
+                    c.WebMessageReceived-=Message;
+                    web.Dispose();web=null;
+                }));
+                return;
+            }
             if(op=="copyText"){
                 if(data.Length==0)return;
                 try{
@@ -131,7 +206,7 @@ class XB : Form {
             if(op=="reject"){Reply(false,data);return;}
             if(op=="commit"&&active.Length>0){
                 try{
-                    Save(data);Reply(true,"saved");
+                    await storage.Save(data);Reply(true,"saved");
                     c.PostWebMessageAsString("saved");
                     if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Maximized;
                     Activate();
@@ -139,10 +214,15 @@ class XB : Form {
                 return;
             }
             if(op=="cancelLoad"){closing=true;Close();return;} if(op=="load"){
-                c.PostWebMessageAsString("data:"+(File.Exists(db)?File.ReadAllText(db):""));
+                if(session!=""){c.PostWebMessageAsString("session:"+session);session="";}
+                var json=await storage.Read();
+                if(IsDisposed||web==null||c!=web.CoreWebView2)return;
+                c.PostWebMessageAsString("data:"+json);
                 ready=true;
             }else if(op=="save"||op=="quit"){
-                Save(data);c.PostWebMessageAsString("saved");
+                await storage.Save(data);
+                if(IsDisposed||web==null||c!=web.CoreWebView2)return;
+                c.PostWebMessageAsString("saved");
                 if(op=="quit"){closing=true;BeginInvoke(new Action(Close));}
             }else if(op=="folder"&&!test){Process.Start("explorer.exe","\""+dir+"\"");}
             else if(op=="web"&&!test){
@@ -190,7 +270,6 @@ class XB : Form {
                 using(var f=File.Create(Path.Combine(dir,data+".png")))await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,f);
                 c.PostWebMessageAsString("captured");
             }else if(op=="test"&&test){File.WriteAllText(Path.Combine(dir,"result.txt"),data);Close();}
-        }catch(Exception x){c.PostWebMessageAsString("error");Fail(x.Message);}
+        }catch(Exception x){if(op=="quit")quitting=false;if(IsDisposed||web==null||web.CoreWebView2!=c)return;c.PostWebMessageAsString(op=="save"||op=="quit"||op=="commit"?"writeError":"error");Fail(x.Message);}
     }
 }
-

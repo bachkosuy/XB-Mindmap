@@ -48,7 +48,7 @@ function groupActions(op,x,y){
  if(op==='paste'&&buffer?.wireCopy){pasteLines(buffer.wireCopy);return true}
  if(!sel&&selectedWires.size&&['dup','copy','cut'].includes(op)){
   if(op==='dup')pasteLines(copyLines());
-  else {buffer={wireCopy:copyLines()};if(op==='cut')removeRegion();else toast('Đã sao chép đường nối')}
+  else {buffer={wireCopy:copyLines()};writeXBText('Đường nối');if(op==='cut')removeRegion();else toast('Đã sao chép đường nối')}
   return true
  }
  if(op==='paste'&&buffer?.region){pasteRegion(buffer);return true}
@@ -59,7 +59,7 @@ function groupActions(op,x,y){
   case 'dup':pasteRegion(packRegion());break;
   case 'copy':case 'cut':{
    let data=packRegion();if(!data)break;
-   buffer=data;writeXBText(data.items.flatMap(item=>all(item).map(labelForCopy)).filter(Boolean).join('\n'));if(op==='cut')removeRegion();else toast('Đã sao chép '+data.points.length+' đối tượng');break
+   buffer=data;writeXBText(data.items.flatMap(item=>all(item).map(labelForCopy)).filter(Boolean).join('\n')||'Vùng chọn');if(op==='cut')removeRegion();else toast('Đã sao chép '+data.points.length+' đối tượng');break
   }
   case 'resetBends':{
    let routes=movableWires(new Map());if(routes.length){before();for(let r of routes)writeBend(r,0,0);changed()}break

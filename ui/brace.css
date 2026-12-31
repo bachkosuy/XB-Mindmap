@@ -1,0 +1,32 @@
+.dockGrip{display:none;position:absolute;transform:translate(-50%,-50%);width:clamp(9px,var(--hit,12px),22px);aspect-ratio:1;box-sizing:border-box;border-radius:50%;background:var(--side);border:2px solid #13b998;box-shadow:0 0 0 2px var(--bg);pointer-events:auto;cursor:crosshair;touch-action:none}
+.node.chosen:not(:has(#editor)) .dockGrip{display:block}
+.node.chosen.brace .objFace{z-index:4}
+.node.chosen.brace .grip{z-index:3}
+#board.hasRegion .node .dockGrip,#board.brushing .node .dockGrip{display:none}
+.dockGrip.linked,.dockGrip:hover{background:#10b99b;border-color:white}
+.dockGrip:hover{box-shadow:0 0 0 5px #10b99b42}
+.dockHelp{font-size:13px;line-height:1.45;color:var(--mut);max-width:235px;padding:4px 9px;margin:5px}
+/* Keep both source rows in place. Draw their connector in a clear right margin. */
+.reader article.hasIdeas{position:relative;min-width:0;--join:color-mix(in srgb,var(--tone) 62%,var(--mut))}
+.light .reader article.hasIdeas{--join:color-mix(in srgb,var(--tone) 70%,#354b69)}
+.hasIdeas .readHead,.hasIdeas .readingBlocks,.hasIdeas>.ideaFoot{margin-right:38px}
+.hasIdeas .readingBlocks.compare.acrossCards{display:block}
+.hasIdeas .readingBlocks.compare.acrossCards .block{margin-bottom:18px}
+.hasIdeas .readingBlocks.compare:not(.acrossCards){column-gap:46px}
+.readerLines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1;fill:var(--join)}
+.readerLines path{fill:none;stroke:var(--join);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.ideaFoot{min-width:0;background:color-mix(in srgb,var(--tone) 9%,var(--side));border-top:1px solid color-mix(in srgb,var(--tone) 36%,var(--line));display:flow-root}
+li>.ideaFoot,.hasIdeas>.ideaFoot,.readingBlocks>.ideaFoot{margin-block:12px;border-radius:11px}
+.ideaResult{display:flex;align-items:center;gap:14px;padding:13px 30px 13px 22px;min-height:56px;line-height:1.5}
+.ideaResult .lineText{flex:1;min-width:0;align-items:center}
+.ideaResult .grow{font-weight:620;white-space:pre-wrap;text-align:center}
+.ideaKind{display:inline-flex;flex:none;color:var(--txt);background:color-mix(in srgb,var(--tone) 23%,var(--side));font-size:13px;font-weight:650;border-radius:7px;padding:4px 10px}
+.ideaFoot .relatedRow{white-space:pre-wrap;text-align:left;width:100%;overflow-wrap:anywhere;height:auto;line-height:1.5;font-weight:500;padding:12px 20px;background:var(--side);border-bottom:1px solid var(--line);border-radius:0}
+.ideaFoot .relatedRow:hover{background:var(--hover)}
+.ideaFoot .relatedRow svg{color:var(--mut)}
+@container(max-width:830px){
+ .ideaResult{padding:11px 25px 11px 14px;gap:7px;display:grid;grid-template-columns:minmax(0,1fr)}
+ .ideaKind{justify-self:start}
+ .ideaResult .grow{text-align:left}
+ .ideaResult .lineText{font-size:16px;gap:5px}
+}

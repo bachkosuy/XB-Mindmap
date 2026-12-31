@@ -1,4 +1,41 @@
-﻿XB MINDMAP  |  Bản 1.8 cho Windows x64
+XB MINDMAP  |  Bản 1.9.6 cho Windows x64
+
+1.9.6  DÁN ẢNH VÀO NHÁNH
+• Sao chép ảnh hoặc chụp vùng màn hình bằng Windows + Shift + S. Trong Sơ đồ, đưa chuột lên ô muốn gắn ảnh rồi nhấn Ctrl + V. Không cần chọn ô trước.
+• Dán trên nền trống để đặt ảnh rời. Nhấn I để chọn ảnh từ máy rồi nhấp lên ô hoặc nền. Ctrl + Z hoàn tác lần dán.
+• Ảnh trong nhánh là ô con. Có thể kéo, xóa hoặc chọn ảnh và nhấn F2 để viết chú thích. Trong Đọc nhánh, ảnh nằm cuối bài, sau phần chữ. Nhấp ảnh để phóng to, bấm nút định vị để đến ô ảnh.
+• Ảnh được lưu cục bộ. Tệp XB JSON xuất từ ứng dụng có kèm ảnh.
+
+1.9.5  CO CHỮ THEO DẤU NGOẶC
+• Kéo cạnh hoặc góc dấu ngoặc vào trong để thu nhỏ cả chữ. Kéo rộng trở lại để chữ lớn dần đến cỡ ban đầu. Khi chữ đã xuống 8 px, khung giữ đủ chỗ để không cắt mất nội dung.
+• Với ngoặc nối hai ô, kéo cạnh bên phía chữ để thu nhỏ mà vẫn giữ hai đầu nối. Chọn lại cỡ chữ thủ công nếu muốn đặt cỡ mới.
+
+1.9.4  LƯU VÀ MỞ SƠ ĐỒ
+• Khi khởi động, ứng dụng nạp danh sách và sơ đồ đang xem. Khi mở thư viện, các ảnh xem trước được vẽ lần lượt theo vùng hiển thị.
+• Khi chuyển sơ đồ, chỉ mục ghi lại sơ đồ gần nhất và vị trí xem. Chỉ sơ đồ thay đổi mới cần ghi lại nội dung. Quá trình ghi chạy nền và ứng dụng chờ lưu xong trước khi đóng.
+• Ảnh PNG, JPEG và WebP được lưu nguyên tệp. Khi xuất một sơ đồ thành tệp XB JSON, ảnh được nhúng trở lại để có thể mở trên máy khác.
+
+1.9.3  CHỈNH SỬA TỪNG CỤM CHỮ
+• Chọn ô rồi kéo bôi chữ trong ô. Có thể bôi chữ trong Đọc nhánh hoặc khi đang sửa bằng F2.
+• Bấm Sửa để thay riêng cụm đã chọn. Enter để lưu, Shift + Enter để xuống dòng.
+• Dùng B (Ctrl + B), I (Ctrl + I), U (Ctrl + U) để bật hoặc tắt in đậm, in nghiêng và gạch chân. Có thể kết hợp nhiều kiểu trên cùng một cụm.
+• Khi không bôi chữ, các lệnh định dạng trên sơ đồ vẫn áp dụng cho cả ô. Tệp XB JSON giữ định dạng theo từng cụm.
+• Quét chọn chỉ cần chạm mép ô hoặc cắt qua đường nối. Giữ Shift để thêm vào vùng đã chọn.
+
+1.9.2  DÙNG DẤU NGOẶC ĐỂ GOM HAI Ý
+
+• Chọn ngoặc. Để phía mở hướng về hai ô cần gom. Kéo từng chấm xanh lá ở hai đầu ngoặc đến giữa cạnh gần nhất của mỗi ô. Thả khi điểm nối sáng lên. Cũng có thể kéo cả ngoặc đến gần hai ô để bắt điểm. Khi gắn lần đầu, chữ tự chuyển ra phía đầu nhọn.
+• Di chuyển ô nguồn để ngoặc đi theo. Kéo một đầu ra xa để tách riêng đầu đó. Giữ Ctrl khi kéo cả ngoặc để tắt lực hút và tách hai đầu.
+• Trên thanh công cụ hoặc menu chuột phải, mở Liên kết hai ô. Chọn Ý chung hoặc Kết luận. Dùng Tách khỏi ô nguồn để bỏ liên kết mà vẫn giữ chữ.
+• Trong Đọc nhánh, đường nối ở mép phải gom hai ý và chỉ vào Ý chung hoặc Kết luận ở cuối mục, sau bình luận. Bấm biểu tượng định vị cạnh nội dung để đến dấu ngoặc trên sơ đồ.
+• Nếu hai ý ở hai mục khác nhau, phần chung nằm ở cuối mục thứ hai theo thứ tự đọc. Nếu ở hai nhánh khác nhau, mỗi nhánh có thêm liên kết đến ý còn lại. Tổng quan chỉ hiển thị các nhánh.
+
+1.9  SỬA CHỮ VÀ ĐỔI KÍCH THƯỚC
+
+• Nhấp đúp hoặc nhấn F2 để sửa chữ ngay trên hình. Enter chốt nội dung. Shift + Enter xuống dòng. Khi chỉ đang chọn ô, Enter thêm nhánh cùng cấp, Tab thêm nhánh con.
+• Chọn ô, kéo bất kỳ cạnh nào để chỉnh chiều rộng hoặc chiều cao. Kéo góc để chỉnh cả hai. Văn bản tự xuống dòng khi thu hẹp. Ô luôn đủ cao để hiển thị nội dung.
+• Nhấn B rồi nhấp lên bảng để đặt dấu ngoặc. Chọn ngoặc, bấm Đổi phía chữ để đặt chữ ở bên kia. Nút Đảo đầu nhọn đổi hướng ngoặc và giữ nguyên chiều đọc. Nút căn dọc đặt chữ phía trên, giữa hoặc dưới. Các lệnh cũng có trong menu chuột phải.
+• Muốn chỉ giữ ngoặc, xóa chữ rồi nhấn Enter. Kéo nét ngoặc để di chuyển.
 
 GHI CHÚ THEO CỤM CHỮ
 
@@ -23,7 +60,7 @@ GHI CHÚ THEO CỤM CHỮ
 
 1.6 · QUÉT CHỌN VÀ DI CHUYỂN
 
-• Mở Sơ đồ, dùng công cụ Chọn (mũi tên). Nhấn giữ chuột trái trên nền trống và kéo theo hướng bất kỳ. Quét trọn các đối tượng cần chọn. Đường nối giữa hai ô được chọn cũng đi theo. Một đường chỉ cắt ngang vùng quét vẫn nằm ngoài lựa chọn. Con số trên khung tính cả đường nối.
+• Mở Sơ đồ, dùng công cụ Chọn (mũi tên). Nhấn giữ chuột trái trên nền trống và kéo theo hướng bất kỳ. Đối tượng chạm vùng quét sẽ được chọn. Đường nối cắt ngang vùng quét hoặc nối hai ô đã chọn cũng được chọn. Con số trên khung tính cả đường nối.
 • Kéo một ô được chọn hoặc khoảng trống trong khung xanh để dời nhóm. Dùng phím mũi tên để dịch từng đơn vị, giữ Shift để dịch 10 đơn vị. Shift + kéo để thêm vùng, Shift + nhấp để thêm hoặc bớt từng ô. Nhấp ngoài khung hoặc nhấn Esc để bỏ chọn. Esc trong khi kéo sẽ hủy thao tác đang làm.
 • Delete hoặc Backspace xóa vùng chọn. Các ô con chưa chọn được giữ lại và nối với cấp còn lại gần nhất. Chủ đề trung tâm được giữ lại khi xóa. Đối tượng khóa đứng yên và được giữ lại. Ctrl + Z hoàn tác, Ctrl + Y làm lại.
 • Ctrl + C, Ctrl + X, Ctrl + V và Ctrl + D lần lượt sao chép, cắt, dán và nhân đôi các đối tượng trong vùng. Bản sao của nhóm được đặt tự do trên bảng. Thanh nổi có các lệnh căn chỉnh, đổi màu, khóa và sắp lớp.
@@ -56,7 +93,7 @@ Nhấp đúp XB Mindmap ngoài Desktop. Nếu dùng bản ZIP, giải nén toàn
 
 TẠO VÀ SỬA
 • Ctrl + N tạo sơ đồ. Gõ chủ đề chính, nhấn Tab để thêm ý đầu tiên. Tên sơ đồ tự lấy theo chủ đề chính cho đến khi bạn đổi tên ở thanh trên.
-• Tab thêm nhánh con. Enter thêm nhánh ngang cấp. Shift + Enter xuống dòng. Esc kết thúc nhập và giữ nội dung.
+• Tab thêm nhánh con. Enter lưu chữ khi đang sửa, thêm nhánh ngang cấp khi chỉ chọn ô. Shift + Enter xuống dòng. Esc kết thúc nhập và giữ nội dung.
 • Nhấp đúp hoặc nhấn F2 để sửa. Chọn nhánh để mở thanh định dạng, đổi màu, kiểu nét, cỡ chữ hoặc tô nền.
 • Nhấp dấu cộng bên trái chủ đề chính để rẽ nhánh sang trái. Dùng dấu trừ để thu gọn và nhấp con số hiện ra để mở lại.
 • Giữ Alt khi kéo để đổi cấp, thứ tự hoặc bên của nhánh. Kéo một nhánh lên chủ đề khác, chờ khung sáng rồi thả để đổi cấp. Kéo lên hoặc xuống vùng trống để đổi thứ tự. Nhánh chính có thể kéo qua trái hoặc phải nút gốc.
@@ -81,8 +118,8 @@ Quản trị học
 • Nhập tệp nhận JSON từng sơ đồ của XB, TXT hoặc Markdown dạng danh sách thụt dòng. Giới hạn mỗi lần nhập là 5.000 chủ đề và 80 cấp.
 
 DỮ LIỆU
-Ứng dụng tự lưu vào Data\library.json cạnh tệp exe. Nút Dữ liệu trên máy mở thư mục này. Sau khi đóng ứng dụng, sao chép library.json và thư mục Attachments đến nơi an toàn để sao lưu toàn bộ thư viện. Không dùng Nhập tệp cho tệp thư viện.
-Data\library.json.bak giữ lần ghi trước. Tối đa 14 bản sao theo ngày lưu dưới dạng backup-YYYY-MM-DD.json. Để phục hồi, đóng ứng dụng, sao lưu tệp hiện tại riêng rồi sao chép bản dự phòng thành library.json trong Data.
+Để sao lưu, đóng ứng dụng rồi sao chép cả thư mục Data cạnh tệp exe. Có thể bỏ qua thư mục WebView là bộ nhớ đệm. Cần giữ cùng nhau tệp library.json (danh sách), Maps (nội dung), Figures (ảnh), Attachments (tệp và video) và các bản dự phòng. Nút Dữ liệu trên máy mở thư mục này. Không nhập library.json bằng nút Nhập tệp.
+Data\library.json.bak giữ lần ghi trước. Có tối đa 14 bản dự phòng theo ngày dạng backup-YYYY-MM-DD.json. Để phục hồi, đóng ứng dụng, sao lưu Data riêng rồi chép bản dự phòng thành library.json trong Data có đủ các thư mục đi kèm. Thư viện cũ có ảnh nhúng vẫn đọc được và sẽ được chuyển khi lưu. Tránh mở dữ liệu mới bằng bản ứng dụng cũ.
 Không có đồng bộ đám mây hay cộng tác trực tuyến. Mỗi thư mục cài đặt có thư viện riêng. Để gỡ, đóng ứng dụng, giữ lại Data và xóa shortcut cùng các tệp chương trình nếu không còn cần.
 
 THÀNH PHẦN
@@ -95,7 +132,7 @@ TẠO TỪ CODEX · XB-MINDMAP
 Gửi file cho Codex, gọi $xb-mindmap và nêu chương cần làm. Ứng dụng sẽ nhận sơ đồ mới trong thư mục môn học. Nếu đang gõ, app giữ màn hình hiện tại và thêm sơ đồ vào thư viện. Khi có hộp thoại đang mở, hãy hoàn tất hoặc đóng hộp thoại để ứng dụng nhận sơ đồ. Sơ đồ từ skill dùng ô màu theo cấp, đường nối gấp khúc, hỗ trợ hình PNG và ghi chú nguồn. Chọn nút có chấm vàng rồi chọn Ghi chú để đọc. Bản Windows này cần thư mục Data/Inbox có quyền ghi.
 
 PHIÊN BẢN 1.2 · THAO TÁC TRÊN Ô
-Chọn ô rồi nhấp biểu tượng hình học cạnh chữ T để đổi giữa 13 hình. Chọn màu, kiểu tô hoặc viền, độ mờ, biểu tượng, góc xoay. Kéo chốt ở góc phải dưới để nới khung. Nút T mở cỡ chữ, kiểu chữ, căn chữ và danh sách. Nhấp chuột phải hoặc bấm dấu ba chấm để xem thêm lệnh.
+Chọn ô rồi nhấp biểu tượng hình học cạnh chữ T để đổi giữa 13 hình. Chọn màu, kiểu tô hoặc viền, độ mờ, biểu tượng, góc xoay. Kéo một trong bốn cạnh hoặc góc để chỉnh khung. Nút T mở cỡ chữ, kiểu chữ, căn chữ và danh sách. Nhấp chuột phải hoặc bấm dấu ba chấm để xem thêm lệnh.
 • Shift + nhấp để chọn thêm ô. Chuột phải → Căn chỉnh. Có thể hoàn tác bằng Ctrl + Z nếu các ô trùng nhau.
 • Kéo ô để di chuyển tự do. Dùng Sắp xếp lớp khi các ô chồng nhau. Về bố cục tự động đặt lại vị trí, kích thước và lớp của ô.
 • Shift + L khóa hoặc mở khóa chỉnh sửa. Nút khóa không phải tính năng bảo mật.
@@ -112,9 +149,6 @@ Chọn ô rồi nhấp biểu tượng hình học cạnh chữ T để đổi g
 • S mở bảng hình, N chọn màu giấy, M thêm nhánh vào ô đang chọn hoặc đặt chủ đề tự do khi bỏ chọn. C nối hai ô. T tạo chữ, X thêm biểu tượng, K đính liên kết, H mở bút và tẩy, dấu chấm tạo khung vùng. Chọn công cụ rồi nhấp vào bảng. Kéo tiêu đề để đổi vị trí khung. Dùng Ctrl + Alt + T để đặt mẫu. Esc để dừng bút.
 • E mở bảng dữ liệu trong chế độ sơ đồ. Nhấp đúp để sửa ô dữ liệu. Nhấn I để chèn ảnh. Nút / còn có đếm ngược và ghi phiếu cá nhân cho ô được chọn.
 • Trong chế độ W, E mở danh sách thành phần tĩnh, F mở 7 khung. Đặt thành phần lên khung để phác thảo giao diện. Các thành phần và khung độc lập. Chế độ Thẻ có A tạo thẻ và S tạo chồng. Bấm + trên chồng để thêm thẻ, kéo thẻ lên tiêu đề chồng để chuyển. Kéo khỏi chồng để tách.
-• Ảnh được nhúng vào sơ đồ. Với tệp và video, chọn tệp rồi nhấp vị trí muốn đặt. Bản sao được lưu ngay khi chọn trong Data\Attachments, kể cả khi hủy đặt. Nút trên ô video mở trình phát, hỗ trợ tùy định dạng trên máy. Nút trên ô tệp cho phép lưu bản sao. Khi chuyển máy hãy sao lưu cả thư mục Attachments bên cạnh library.json. Tệp JSON từng sơ đồ chỉ giữ mã tham chiếu đến tệp và video.
+• Ảnh lưu riêng trong Data\Figures. Với tệp và video, chọn tệp rồi nhấp vị trí muốn đặt. Bản sao được lưu ngay khi chọn trong Data\Attachments, kể cả khi hủy đặt. Nút trên ô video mở trình phát, hỗ trợ tùy định dạng trên máy. Nút trên ô tệp cho phép lưu bản sao. Khi chuyển máy hãy sao lưu cả thư mục Data. Tệp JSON từng sơ đồ chỉ giữ mã tham chiếu đến tệp và video.
 • Mẫu, biểu tượng, thẻ, bình luận và phiếu đều cục bộ trên máy. Liên kết web chỉ được mở khi bạn chọn mở.
 Bút vẽ dùng perfect-freehand 1.2.3 (MIT) từ https://github.com/steveruizok/perfect-freehand
-
-
-

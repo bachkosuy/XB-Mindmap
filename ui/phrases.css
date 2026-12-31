@@ -11,3 +11,15 @@
 .node.chosen .phraseCanvas,.node.chosen .phraseCanvas *{user-select:text;pointer-events:auto}
 .node.chosen .phraseCanvas{cursor:text}
 .node.chosen .phraseCanvas::selection,[data-phrase-text]::selection{background:#c4b5fd;color:#22104e}
+
+#phraseBar{position:fixed;z-index:20000;display:flex;align-items:center;gap:3px;padding:4px;background:var(--side);color:var(--txt);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px #100d3033}
+#phraseBar[hidden]{display:none}
+body:has(#phraseBar:not([hidden])) #bar{visibility:hidden}
+#phraseBar [data-inline=underline][aria-pressed=true]{background:#5232ad}
+#phraseBar button{height:32px;min-width:33px;padding:0 9px;justify-content:center;border-radius:6px;font-size:14px}
+#phraseBar button>*{pointer-events:none}
+#phraseBar [aria-pressed=true]{color:#fff;background:#6a43cc}
+#phraseBar #phraseButton{position:static;box-shadow:none;border:0;margin-left:3px}
+#phraseBar [data-inline=italic]{font-family:Georgia,serif;font-size:17px}
+#phraseBar [data-inline=edit]{font-weight:600}
+[data-phrase-text] span::selection,[data-phrase-text] mark::selection{background:#c4b5fd;color:#22104e}

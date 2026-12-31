@@ -7,7 +7,7 @@ const railItems={
  wireparts:['blocks','Thành phần giao diện','E'],frames:['smartphone','Khung thiết bị','F'],
  card:['credit-card','Thẻ','A'],stack:['columns-3','Chồng thẻ','S'],
  join:['corner-up-right','Đường nối','C'],textBox:['type','Văn bản','T'],iconsBox:['smile-plus','Biểu tượng','X'],hyper:['link','Liên kết','K'],pen:['pencil','Vẽ tay','H'],area:['panel-top-dashed','Khung vùng','.'],templates:['panels-top-left','Mẫu','Ctrl Alt T'],allTools:['square-plus','Tất cả công cụ','/'],
- attach:['paperclip','Tệp'],imageBox:['image','Ảnh','I'],clip:['video','Video'],countdown:['timer','Đếm ngược'],voting:['vote','Bỏ phiếu cá nhân'],tableBox:['table','Bảng','E'],components:['component','Thành phần đã lưu'],componentsList:['component','Thành phần giao diện'],fileOpen:['folder-open','Mở thư viện','Ctrl K'],
+ attach:['paperclip','Tệp'],imageBox:['image','Chèn ảnh · Ctrl + V để dán','I'],clip:['video','Video'],countdown:['timer','Đếm ngược'],voting:['vote','Bỏ phiếu cá nhân'],tableBox:['table','Bảng','E'],components:['component','Thành phần đã lưu'],componentsList:['component','Thành phần giao diện'],fileOpen:['folder-open','Mở thư viện','Ctrl K'],
  outline:['list-tree','Dán dàn ý'],import:['file-up','Nhập sơ đồ'],new:['plus','Sơ đồ mới','Ctrl N'],note:['notebook-pen','Ghi chú theo cụm chữ'],comments:['message-square','Bình luận','Ctrl Alt M'],color:['palette','Màu nhánh'],edit:['pencil-line','Sửa chữ','F2'],add:['plus','Thêm nhánh con','Tab'],sibling:['list-plus','Thêm cùng cấp','Enter']
 };
 const modeRows={diagram:['blocks','sticky','mind'],wire:['wireparts','frames'],cards:['card','stack']};
@@ -52,10 +52,11 @@ function handlePlacement(e){
  if(tool==='pen'||tool==='area'){
   penDrag={tool,points:[[x,y]],props};if(e.isTrusted)board.setPointerCapture(e.pointerId);return true
  }
- 
+
  if(tool==='card'){
   let hit=e.target.closest('.node');if(hit&&get(hit.dataset.id)?.kind==='stack'){pending=null;tools();stackCard(get(hit.dataset.id));return true}
  }
+ if(tool==='imageBox'){placeBoardImages(imageDestination(e),[props]);return true}
  putFree(props,x,y,editNow);return true
 }
 function pathData(points,width){
@@ -175,16 +176,107 @@ function clockTool(){
  tick();clockTick=setInterval(tick,500)
  },'Bắt đầu')
 }
+// Clipboard and file picker share the same local image store.
+async function storeBoardImage(file){
+ const bitmap=await createImageBitmap(file);
+ let source=file;
+ try{
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+   canvas.getContext('2d').drawImage(bitmap,0,0);
+   source=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!source)throw Error('image')
+  }
+ }finally{bitmap.close()}
+ const raw=await new Promise((resolve,reject)=>{
+  const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(source)
+ });
+ const src=await assetRequest('storeImage',raw);
+ if(!localFigure.test(src))throw Error('image');
+ return src
+}
 function insertImage(){
- const field=$('insertImage');field.value='';
+ const field=$('insertImage'),target=map;field.value='';
  field.onchange=async()=>{
- let f=field.files[0];if(!f)return;
- try{let b=await createImageBitmap(f),c=document.createElement('canvas'),z=Math.min(1,1250/Math.max(b.width,b.height)),src;
- for(let tries=0;tries<6;tries++){c.width=Math.max(1,b.width*z);c.height=Math.max(1,b.height*z);c.getContext('2d').drawImage(b,0,0,c.width,c.height);src=c.toDataURL('image/png');if(src.length<1900000)break;z*=.7}
- b.close();arm('imageBox',{text:f.name,figure:src,mode:'plain',size:14})
- }catch{toast('Không đọc được ảnh này')}
+  const file=field.files[0];if(!file)return;
+  try{
+   const src=await storeBoardImage(file);
+   if(map!==target||page!=='canvas')return toast('Hãy mở lại sơ đồ rồi chọn ảnh.');
+   arm('imageBox',{text:file.name,figure:src,mode:'plain',size:14});
+   toast('Nhấp lên ô để gắn vào nhánh, hoặc lên nền để đặt ảnh rời.')
+  }catch{toast('Không đọc được ảnh này')}
  };field.click()
 }
+let imagePointer=null;
+function trackBoardPoint(e){
+ imagePointer={clientX:e.clientX,clientY:e.clientY}
+}
+document.addEventListener('pointermove',trackBoardPoint,true);
+document.addEventListener('pointerdown',trackBoardPoint,true);
+document.addEventListener('pointerout',e=>{if(!e.relatedTarget)imagePointer=null});
+function imageDestination(point){
+ const rect=board.getBoundingClientRect();
+ const inside=point&&point.clientX>=rect.left&&point.clientX<rect.right&&point.clientY>=rect.top&&point.clientY<rect.bottom;
+ const pt=inside?point:{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2};
+ const hit=inside?document.elementFromPoint(pt.clientX,pt.clientY):null;
+ const target=hit?.closest('#nodes .node');
+ let owner=target?get(target.dataset.id):null;
+ if(!inside&&!framed())owner=current();
+ if(owner&&['ink','area','frame','stack'].includes(owner.kind))owner=null;
+ return {owner,at:world(pt)}
+}
+function placeBoardImages(dest,items){
+ const {owner,at}=dest;
+ if(!items.length)return;
+ if(owner&&(get(owner.id)!==owner||owner.locked))return toast(owner.locked?'Ô đang khóa':'Ô đích đã thay đổi. Hãy dán lại ảnh.');
+ finish();hide();before();clearRegion();pending=connecting=null;hand=false;
+ let last;
+ if(owner)owner.fold=false;
+ items.forEach((props,i)=>{
+  if(owner){
+   last=Object.assign(node(),props);
+   if(owner===map.root){last.side=at[0]<pos.get(owner.id).x?-1:1;last.color=palette[owner.kids.length%palette.length]}
+   owner.kids.push(last)
+  }else{
+   last=loose(props,at[0]+i*34,at[1]+i*34);
+   map.root.kids.push(last)
+  }
+ });
+ sel=last.id;changed();tools();
+ if(owner)reveal(last);
+ toast(owner?'Đã gắn ảnh vào '+(owner.text.split('\n')[0].slice(0,62)||'nhánh đã chọn'):'Đã đặt ảnh trên nền')
+}
+let pasteQueue=Promise.resolve();
+function pasteOnBoard(e){
+ if(!map||page!=='canvas'||dialog.open||drag||penDrag||e.defaultPrevented||!e.clipboardData)return;
+ const input=e.target.closest?.('input,textarea,[contenteditable=true]');
+ if(input&&input.id!=='editor')return;
+ const files=Array.from(e.clipboardData.files).filter(f=>f.type.startsWith('image/')||/\.(png|webp|jpe?g|bmp|gif)$/i.test(f.name));
+ if(!files.length){
+  for(const item of e.clipboardData.items){
+   if(item.kind!=='file'||!item.type.startsWith('image/'))continue;
+   const file=item.getAsFile();if(file)files.push(file)
+  }
+ }
+ if(!files.length){
+  if(!input&&!edit&&buffer&&!e.clipboardData.files.length){e.preventDefault();act('paste')}
+  return
+ }
+ e.preventDefault();
+ const target=map,seq=navigation,dest=imageDestination(imagePointer);
+ if(edit)dest.owner=edit;
+ if(dest.owner?.locked)return toast('Ô đang khóa');
+ if(edit)finish();
+ // Resolve the drop location before decoding, even if the pointer moves afterwards.
+ pasteQueue=pasteQueue.then(async()=>{
+  const items=[];
+  for(const file of files)items.push({text:'',figure:await storeBoardImage(file),mode:'plain',size:14});
+  if(target!==map||seq!==navigation||page!=='canvas'||dialog.open||edit||drag||penDrag)return toast('Vị trí dán đã thay đổi. Hãy dán lại ảnh.');
+  placeBoardImages(dest,items)
+ }).catch(()=>toast('Không đọc được ảnh. Thử phím I để chọn tệp ảnh.'))
+}
+document.addEventListener('paste',pasteOnBoard);
+
 function openAsset(n){
  if(n.url?.startsWith('xb://'))return followXB(n.url);
  if(n.url){modal('Mở liên kết trong trình duyệt','<p style="overflow-wrap:anywhere">'+esc(n.url)+'</p>',()=>send('web',n.url),'Mở liên kết');return}
@@ -204,7 +296,7 @@ function boardAction(op,k,n,x,y){
  case 'allTools':searchMenu('Tìm công cụ…',[...new Set(['attach','imageBox','clip','countdown','voting','blocks','sticky','tableBox','wireparts','frames','mind','card','stack',...tailRows.slice(0,-1),'components','comments','note','edit','add','sibling','color','outline','import','new','fileOpen'])].map(v=>item(v,railItems[v][0],railItems[v][1],railItems[v][2]||'')),menuAt,65);break;
  case 'fileOpen':library();break;
  case 'blocks':pop('<div class="shapeGrid">'+diagramSet.map(i=>btn('placeShape:'+i,'',shapes[i][0],'<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+shapes[i][1]+'" stroke="currentColor" stroke-width="6" fill="none"/></svg>')).join('')+'</div>'+item('tableBox','table','Bảng','E'));break;
- case 'placeShape':if(k==='17'){arm('line');toast('Kéo để vẽ đường · Thả trên ô để gắn đầu nối');break}arm('blocks',{shape:+k,mode:'outline',minW:100,minH:54,text:[17,18].includes(+k)?' ':shapes[+k][0]},![17,18].includes(+k));break;
+ case 'placeShape':if(k==='17'){arm('line');toast('Kéo để vẽ đường · Thả trên ô để gắn đầu nối');break}arm('blocks',{shape:+k,mode:'outline',minW:k==='10'?196:100,minH:k==='10'?148:54,text:[17,18].includes(+k)?' ':shapes[+k][0]},![17,18].includes(+k));break;
  case 'sticky':pop('<div class="menuHint">Màu giấy ghi chú</div><div class="swatches">'+memoColors.map((v,i)=>btn('post:'+i,'',v,'<i class="memoColor" style="background:'+v+'"></i>')).join('')+'</div>');break;
  case 'post':arm('sticky',{kind:'memo',color:memoColors[+k],fill:true,minW:158,minH:150,text:'Ghi chú'},true);break;
  case 'mind':if(current())act('add');else arm('mind',{text:'Chủ đề chính',color:'#7543d5',fill:true,bold:true},true);break;
@@ -282,4 +374,82 @@ function dropCard(d,e){
  if(stack){delete n.free;delete n.dx;delete n.dy;delete n.shiftX;delete n.shiftY;stack.fold=false;let i=hover?stack.kids.indexOf(hover):-1;stack.kids.splice(i<0?stack.kids.length:i,0,n)}
  else{n.free=true;n.dx=x;n.dy=y;delete n.shiftX;delete n.shiftY;map.root.kids.push(n)}
  changed();return true
+}
+
+async function testBoardPaste(ok,shot){
+ const prior=map,old=buffer,light=db.light;
+ const src=node('Biến phí',[node('Tổng biến phí tăng theo sản lượng.')]);
+ const part=node('1.1. Ứng xử của chi phí',[src,node('Định phí',[node('Tổng định phí không đổi trong phạm vi phù hợp.')])]);
+ part.side=1;const other=node('1.2. Dự toán chi phí');other.side=-1;
+ const m=make('Kế toán quản trị',node('Kế toán quản trị',[part,other]));
+ db.maps.push(m);db.light=true;openMap(m);fit();choose(other);
+ const canvas=document.createElement('canvas');canvas.width=920;canvas.height=352;
+ const c=canvas.getContext('2d');
+ c.fillStyle='white';c.fillRect(0,0,920,352);
+ c.fillStyle='#172d4a';c.font='bold 26px Segoe UI';c.fillText('Tổng biến phí theo sản lượng',44,39);
+ c.font='20px Segoe UI';c.fillStyle='#526682';c.fillText('Triệu đồng',44,77);c.fillText('Sản lượng',810,278);
+ for(let i=0;i<=4;i++){
+  c.fillStyle='#e5ebf4';c.fillRect(102,290-i*48,750,2);c.fillStyle='#526682';
+  c.fillText(String(i*5),54,296-i*48);c.fillText(String(i*100),100+i*172,329)
+ }
+ c.lineWidth=5;c.strokeStyle='#6353cc';c.beginPath();c.moveTo(105,290);c.lineTo(793,98);c.stroke();
+ for(let i=0;i<=4;i++){c.fillStyle='#6353cc';c.beginPath();c.arc(105+i*172,290-i*48,7,0,Math.PI*2);c.fill()}
+ const blob=await new Promise(r=>canvas.toBlob(r));
+ const data=new DataTransfer();data.items.add(new File([blob],'image.png',{type:'image/png'}));data.setData('text/plain','chart');
+ const paste=(dt=data,to=board)=>to.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));
+ function point(n){
+  const rect=$('n'+n.id).getBoundingClientRect();
+  board.dispatchEvent(new PointerEvent('pointermove',{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,bubbles:true}))
+ }
+ buffer=node('stale');point(src);
+ ok(board.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'v',bubbles:true,cancelable:true})),'native Ctrl V enabled');
+ ok(!paste(),'consume image paste');point(other);await pasteQueue;
+ const picture=src.kids.at(-1),url=picture.figure;
+ ok(localFigure.test(url)&&!picture.free&&other.kids.length===0,'attach at pointer before decode');
+ ok(current()===picture&&pos.has(picture.id)&&!picture.text,'select image child');
+ await $('n'+picture.id).querySelector('img').decode();
+ choose(null);fit();
+ if(window.previewBoardPaste)await shot('map');
+ showPage('read',0);
+ const panel=$('atlas'),gallery=()=>panel.querySelector('.branchPhotos');
+ ok(gallery()?.previousElementSibling.classList.contains('readingBlocks')&&gallery().nextElementSibling.tagName==='FOOTER','images after all branch content');
+ ok(gallery().querySelector('figcaption').innerText.includes(src.text)&&panel.querySelectorAll('.largeFig').length===1&&!panel.innerText.includes('Chưa đặt tên'),'caption source without duplicate');
+ await gallery().querySelector('img').decode();
+ if(window.previewBoardPaste){
+  $('toast').hidden=true;
+  gallery().scrollIntoView({block:'end'});panel.scrollTop+=30;await shot('home')
+ }
+ gallery().querySelector('.largeFig').click();ok(dialog.open&&dialog.querySelector('img').src===url,'open full image');dialog.close();
+ showPage('read',1);ok(!gallery(),'unrelated chapter clean');
+ showPage('read',0);gallery().querySelector('.toNode').click();ok(page==='canvas'&&current()===picture,'locate attached image');
+ const portable=await portableTree(m.root);ok(inlineFigure.test(portable.kids[0].kids[0].kids.at(-1).figure),'inline image in JSON');
+ await storeFigures(portable,true);ok(portable.kids[0].kids[0].kids.at(-1).figure===url,'restore image file');
+ undo();ok(!get(picture.id),'undo image');undo(true);ok(get(picture.id).figure===url,'redo image');
+ const parentNode=get(src.id);fit();choose(parentNode);
+ const r=board.getBoundingClientRect();
+ const pt={clientX:r.left+board.clientWidth-95,clientY:r.top+93};
+ board.dispatchEvent(new PointerEvent('pointermove',{...pt,bubbles:true}));const at=world(pt);
+ paste();await pasteQueue;
+ ok(current()?.free&&current().figure===url&&Math.abs(current().dx-at[0])<2,'blank canvas free image');
+ showPage('read',0);ok(gallery().querySelectorAll('img').length===1,'exclude loose image');
+ showPage('canvas');fit();parentNode.locked=true;point(parentNode);paste();await pasteQueue;
+ ok(parentNode.kids.length===2,'locked target');
+ parentNode.locked=false;parentNode.fold=true;render();fit();point(parentNode);paste();await pasteQueue;
+ ok(!parentNode.fold&&parentNode.kids.length===3&&parentNode.kids.at(-1).figure===url,'repeated paste on folded node');
+ showPage('read',0);ok(gallery().querySelectorAll('img').length===2,'multiple photos');
+ showPage('canvas');choose(parentNode);const text=new DataTransfer();text.setData('text/plain','stale');
+ paste(text);ok(current()?.text==='stale','internal paste preserved');
+ begin(parentNode);ok(paste(text,$('editor')),'native text paste in editor');finish();
+ fit();point(parentNode);
+ const pointBefore=imagePointer;
+ arm('imageBox',{text:'Ví dụ.png',figure:url,mode:'plain',size:14});
+ board.dispatchEvent(new PointerEvent('pointerdown',{...pointBefore,button:0,bubbles:true}));
+ ok(current().figure===url&&parent(current())===parentNode,'file image placement inside node');
+ undo();fit();const restored=get(src.id);
+ begin(restored);paste(data,$('editor'));await pasteQueue;
+ ok(!edit&&parent(current())===restored&&current().figure===url,'paste image in text editor');
+ const count=restored.kids.length;
+ point(parentNode);paste();showPage('overview');await pasteQueue;
+ ok(restored.kids.length===count,'skip paste after leaving board');
+ db.maps=db.maps.filter(x=>x!==m);db.light=light;buffer=old;openMap(prior)
 }
